@@ -1,0 +1,31 @@
+# --- Python ---
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+env/
+*.egg-info/
+
+# --- Environment / secrets ---
+.env
+.env.*
+!.env.example
+
+# --- Data / DB artifacts ---
+backend/*.db
+backend/*.sqlite3
+backend/app/database/*.db
+faiss_index/
+*.index
+
+# --- Node / frontend ---
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

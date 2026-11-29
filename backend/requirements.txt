@@ -1,0 +1,26 @@
+# Backend
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+pydantic==2.14.4
+pydantic-settings==2.16.3
+python-dotenv==1.2.4
+
+# Embeddings & vector search
+# NOTE: torch is installed separately (CPU-only build) before this file - see setup commands.
+# Vector store is ChromaDB, not FAISS (see PROJECT_PLAN.md decision log, Day 1):
+# faiss-cpu's native _swigfaiss binary was blocked by Windows Smart App Control on the dev machine.
+sentence-transformers==6.3.0
+chromadb==1.5.9
+numpy==1.26.4
+
+# LLM
+google-genai==3.6.1
+
+# Storage / testing / evaluation
+pytest==9.2.0
+httpx==0.29.0
+pandas==3.0.6
+scikit-learn==1.9.1
+
+# Dataset review exports (human-review spreadsheets for FAQs / eval queries)
+openpyxl==3.1.5

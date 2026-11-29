@@ -1,0 +1,242 @@
+[
+  {
+    "faq_id": "FAQ-001",
+    "category": "order_tracking",
+    "canonical_question": "How can I track my order?",
+    "answer": "Go to the \"Orders\" tab and tap your active order to see a live map with your delivery partner's location, name, and estimated arrival time. You'll also get SMS and push notifications as your order moves from packed to out for delivery to delivered.",
+    "language": "en",
+    "cache_eligible": true
+  },
+  {
+    "faq_id": "FAQ-002",
+    "category": "order_tracking",
+    "canonical_question": "What are the different order status stages?",
+    "answer": "Your order moves through four stages: Order Confirmed (we've received your payment), Packed (our store team is preparing your items), Out for Delivery (a delivery partner has picked it up), and Delivered. You can check the current stage anytime in the Orders tab.",
+    "language": "en",
+    "cache_eligible": true
+  },
+  {
+    "faq_id": "FAQ-003",
+    "category": "order_tracking",
+    "canonical_question": "My order tracking isn't updating. What should I do?",
+    "answer": "Live tracking refreshes every few seconds using GPS. If the map hasn't moved for 5-10 minutes, it's usually a temporary network issue on the delivery partner's end - try refreshing the app. If your order is taking much longer than the estimated time, contact support from the Help section with your order ID.",
+    "language": "en",
+    "cache_eligible": true
+  },
+  {
+    "faq_id": "FAQ-004",
+    "category": "order_tracking",
+    "canonical_question": "Can I track my order without logging into the app?",
+    "answer": "Yes - we send an SMS and email with a tracking link when you place your order. You can open it anytime to see live status and location, even without logging in.",
+    "language": "en",
+    "cache_eligible": true
+  },
+  {
+    "faq_id": "FAQ-005",
+    "category": "order_tracking",
+    "canonical_question": "Why does my delivery partner's location look like it isn't moving?",
+    "answer": "This is usually temporary - it can happen at traffic signals, while parking, or while locating your address. The map updates automatically once they start moving again. If there's no movement for over 10 minutes, you can contact support and we'll check in with them.",
+    "language": "en",
+    "cache_eligible": true
+  },
+  {
+    "faq_id": "FAQ-006",
+    "category": "order_cancellation",
+    "canonical_question": "Can I cancel my order after placing it?",
+    "answer": "You can cancel for free within the first 60-90 seconds of placing your order, before our store team starts packing it. Once packing begins, the cancel option disappears, since your items are already being prepared for immediate delivery.",
+    "language": "en",
+    "cache_eligible": true
+  },
+  {
+    "faq_id": "FAQ-007",
+    "category": "order_cancellation",
+    "canonical_question": "What is the cancellation window?",
+    "answer": "Because we aim to deliver within 10-20 minutes, the cancellation window is short - typically 60-90 seconds after placing the order. A visible \"Cancel Order\" button is shown in the Orders tab during this time.",
+    "language": "en",
+    "cache_eligible": true
+  },
+  {
+    "faq_id": "FAQ-008",
+    "category": "order_cancellation",
+    "canonical_question": "Can I cancel just one item instead of the whole order?",
+    "answer": "Individual items can't be removed once an order is placed - you can only cancel the entire order, and only before packing begins. To change your items, cancel within the window and place a new order.",
+    "language": "en",
+    "cache_eligible": true
+  },
+  {
+    "faq_id": "FAQ-009",
+    "category": "order_cancellation",
+    "canonical_question": "Is there a cancellation fee?",
+    "answer": "No fee applies if you cancel within the allowed window, before packing starts. If you cancel after a delivery partner has already picked up your order, a small charge may apply to cover the completed delivery attempt.",
+    "language": "en",
+    "cache_eligible": true
+  },
+  {
+    "faq_id": "FAQ-010",
+    "category": "order_cancellation",
+    "canonical_question": "What happens if I try to cancel after my order is out for delivery?",
+    "answer": "Once your order is out for delivery, it generally can't be cancelled, since the delivery partner is already on the way with perishable items. If there's a genuine issue, contact support immediately - we'll try to help, though cancellation at this stage isn't guaranteed.",
+    "language": "en",
+    "cache_eligible": true
+  },
+  {
+    "faq_id": "FAQ-011",
+    "category": "returns",
+    "canonical_question": "What is your return policy for grocery and perishable items?",
+    "answer": "Perishable items like fruits, vegetables, dairy, and bakery products are not eligible for return once delivered, since they can't be resold or restocked. If an item is spoiled, damaged, or incorrect on arrival, you can report it for a replacement or refund instead of a standard return.",
+    "language": "en",
+    "cache_eligible": true
+  },
+  {
+    "faq_id": "FAQ-012",
+    "category": "returns",
+    "canonical_question": "Can I return non-perishable items like packaged goods or household products?",
+    "answer": "Yes - unopened, unused packaged goods (e.g., packaged snacks, personal care, household items) can be returned within 24 hours of delivery if they're defective, damaged, or not what you ordered.",
+    "language": "en",
+    "cache_eligible": true
+  },
+  {
+    "faq_id": "FAQ-013",
+    "category": "returns",
+    "canonical_question": "How do I initiate a return?",
+    "answer": "Go to the Orders tab, select the order, tap \"Return or Replace,\" choose the item and reason, and upload a photo if the item is damaged or incorrect. Our team reviews it and confirms a replacement, refund, or pickup within a few hours.",
+    "language": "en",
+    "cache_eligible": true
+  },
+  {
+    "faq_id": "FAQ-014",
+    "category": "returns",
+    "canonical_question": "Which items are not eligible for return?",
+    "answer": "Perishables (fruits, vegetables, dairy, meat, bakery), opened or used packaged items, and personal hygiene products cannot be returned unless they arrived damaged, expired, or incorrect.",
+    "language": "en",
+    "cache_eligible": true
+  },
+  {
+    "faq_id": "FAQ-015",
+    "category": "returns",
+    "canonical_question": "Do I need to hand over the item for a return, or is it picked up?",
+    "answer": "For most issues (wrong item, damaged item, missing item), we don't require you to return the physical item - a photo is enough for us to process a refund or replacement. For high-value items, a delivery partner may be sent to collect it.",
+    "language": "en",
+    "cache_eligible": true
+  },
+  {
+    "faq_id": "FAQ-016",
+    "category": "refunds",
+    "canonical_question": "How long does a refund take?",
+    "answer": "For prepaid orders, refunds are processed instantly to your wallet, or within 5-7 business days to your original payment method (card/UPI/bank account), depending on your bank. Wallet refunds are usually available immediately for your next order.",
+    "language": "en",
+    "cache_eligible": true
+  },
+  {
+    "faq_id": "FAQ-017",
+    "category": "refunds",
+    "canonical_question": "Will my refund go to my original payment method or my wallet?",
+    "answer": "By default, refunds for prepaid orders go back to your original payment method. You can choose instant wallet credit instead during the refund request if you'd prefer faster access to the funds.",
+    "language": "en",
+    "cache_eligible": true
+  },
+  {
+    "faq_id": "FAQ-018",
+    "category": "refunds",
+    "canonical_question": "I'm missing an item from my order - can I get a refund for just that item?",
+    "answer": "Yes. Report the missing item from the Orders tab within 24 hours of delivery, and we'll refund the exact amount for that item to your wallet or original payment method - no need to return anything.",
+    "language": "en",
+    "cache_eligible": true
+  },
+  {
+    "faq_id": "FAQ-019",
+    "category": "refunds",
+    "canonical_question": "How can I check the status of my refund?",
+    "answer": "Go to the Orders tab, select the relevant order, and tap \"Refund Status\" to see whether it's processing, completed, or if more information is needed from you.",
+    "language": "en",
+    "cache_eligible": true
+  },
+  {
+    "faq_id": "FAQ-020",
+    "category": "refunds",
+    "canonical_question": "If I cancel my order, when do I get refunded?",
+    "answer": "For orders cancelled within the free cancellation window, the full amount is refunded instantly to your wallet, or within 2-3 business days to your original payment method if you paid by card or UPI.",
+    "language": "en",
+    "cache_eligible": true
+  },
+  {
+    "faq_id": "FAQ-021",
+    "category": "payments",
+    "canonical_question": "What payment methods do you accept?",
+    "answer": "We accept UPI (Google Pay, PhonePe, Paytm, etc.), credit/debit cards, net banking, our in-app wallet, and Cash on Delivery in select areas.",
+    "language": "en",
+    "cache_eligible": true
+  },
+  {
+    "faq_id": "FAQ-022",
+    "category": "payments",
+    "canonical_question": "Is Cash on Delivery available?",
+    "answer": "Cash on Delivery is available in most serviceable areas, but not all - you'll see the option at checkout only if it's enabled for your delivery address. High-value orders may be prepaid-only.",
+    "language": "en",
+    "cache_eligible": true
+  },
+  {
+    "faq_id": "FAQ-023",
+    "category": "payments",
+    "canonical_question": "My payment failed but the amount was deducted from my account. What do I do?",
+    "answer": "If a payment fails after deduction, it's usually auto-reversed by your bank within 5-7 business days. If it's not reversed by then, contact support with your transaction ID and we'll help you follow up with the payment provider.",
+    "language": "en",
+    "cache_eligible": true
+  },
+  {
+    "faq_id": "FAQ-024",
+    "category": "payments",
+    "canonical_question": "Is it safe to save my card details in the app?",
+    "answer": "Yes - we don't store your actual card number. Saved cards are tokenized through our payment partner following RBI/industry security standards, so your full card details are never stored on our servers.",
+    "language": "en",
+    "cache_eligible": true
+  },
+  {
+    "faq_id": "FAQ-025",
+    "category": "payments",
+    "canonical_question": "Can I use my wallet balance or a gift card to pay for an order?",
+    "answer": "Yes - wallet balance and gift card credit can be applied at checkout, either fully or partially, with any remaining amount charged to your chosen payment method.",
+    "language": "en",
+    "cache_eligible": true
+  },
+  {
+    "faq_id": "FAQ-026",
+    "category": "delivery_and_shipping",
+    "canonical_question": "How fast is delivery?",
+    "answer": "Most orders are delivered within 10-20 minutes from our nearest local store, depending on your location, order size, and current demand. You'll always see a live estimated delivery time before you place your order.",
+    "language": "en",
+    "cache_eligible": true
+  },
+  {
+    "faq_id": "FAQ-027",
+    "category": "delivery_and_shipping",
+    "canonical_question": "How do I know if you deliver to my area?",
+    "answer": "Open the app and enter your delivery address or enable location access - we'll show you instantly whether your area is serviceable and what the estimated delivery time would be.",
+    "language": "en",
+    "cache_eligible": true
+  },
+  {
+    "faq_id": "FAQ-028",
+    "category": "delivery_and_shipping",
+    "canonical_question": "Is there a delivery charge, and how can I get free delivery?",
+    "answer": "A small delivery fee applies on orders below the free-delivery threshold shown at checkout. Orders above that amount qualify for free delivery automatically - the exact threshold is shown on the cart page before you pay.",
+    "language": "en",
+    "cache_eligible": true
+  },
+  {
+    "faq_id": "FAQ-029",
+    "category": "delivery_and_shipping",
+    "canonical_question": "Can I schedule my delivery for later instead of getting it instantly?",
+    "answer": "Instant delivery (10-20 minutes) is our default option. Scheduled delivery for a later time slot is available in select areas - if supported, you'll see a \"Schedule for later\" option at checkout.",
+    "language": "en",
+    "cache_eligible": true
+  },
+  {
+    "faq_id": "FAQ-030",
+    "category": "delivery_and_shipping",
+    "canonical_question": "Can I leave delivery instructions, like contactless drop-off?",
+    "answer": "Yes - add delivery instructions (e.g., \"leave at the door,\" \"call on arrival,\" gate code) in the Address section before placing your order, or update them from the Orders tab while your order is in progress.",
+    "language": "en",
+    "cache_eligible": true
+  }
+]
