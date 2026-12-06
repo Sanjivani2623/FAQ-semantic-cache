@@ -13,6 +13,39 @@
   OpenTelemetry exporters) that this project does not otherwise need. All other stack choices are
   unchanged.
 
+- **Day 1 — Embedding model changed from MiniLM to e5-small.** The plan originally specified
+  `paraphrase-multilingual-MiniLM-L12-v2`. A diagnostic against the real 30-FAQ / 100-query
+  dataset found this model's cosine-similarity scores for positive (should-match) and negative
+  (should-not-match) pairs overlapped across almost the entire 0-1 range: no threshold in the
+  plan's suggested 0.75-0.95 band gave usable recall (missing 67-98% of true positives depending
+  on the threshold tried). A larger general-purpose alternative, `paraphrase-multilingual-mpnet-base-v2`,
+  was tested and did not meaningfully help - both distributions simply shifted upward together.
+  `intfloat/multilingual-e5-small` was tested next because it is trained specifically for
+  retrieval (not general semantic-textual-similarity), and gave a genuinely usable
+  precision/recall curve: positive scores cluster 0.82-0.95, negative scores cluster 0.74-0.90.
+  Provisional threshold candidates from this quick sweep: ~0.84 (98% recall, 63% false-positive
+  rate), ~0.87 (82% recall, 30% false-positive rate), ~0.90 (47% recall, 2.5% false-positive
+  rate). These are not final - Day 3's formal benchmark across five thresholds, with real
+  latency numbers, will make the final call. Trade-off: this model requires prefixing all text
+  with `"query: "` or `"passage: "` depending on which side of a search is being encoded, which
+  the plan's original model did not need - this is implemented as two separate methods
+  (`encode_queries` / `encode_passages`) on the embedding service rather than one generic
+  `encode()`, specifically so this distinction cannot be silently gotten wrong at a call site.
+
+- **Day 1 — Planned (not yet built): near-miss context-assisted fallback for Day 2's LLM
+  service.** While testing Task 9's threshold logic, a real eval query ("Who delivers faster,
+  you or other apps?") scored just above threshold against FAQ-026 ("How fast is delivery?")
+  but was correctly labelled a negative - the FAQ answer can't address a comparison against
+  competitors, so it must not be served as a direct cache hit. The eval label stays negative;
+  no dataset change needed. However, on a cache miss, `cache_service.ThresholdDecision` already
+  retains the full ranked candidate list (not just the pass/fail outcome), including near-miss
+  candidates and their answers. The plan going forward: Day 2's Gemini service can check for a
+  near-miss candidate on a miss and pass its answer in as context, enabling a hedged reply like
+  "I don't have that specific comparison, but we usually deliver in X minutes" instead of either
+  a flat cache hit or a context-free LLM call. This is a prompt-construction detail for the LLM
+  service, not a new dependency or infrastructure change - deferred to Day 2 by design, not
+  forgotten.
+
 ## Project goal
 
 Build a small, reliable, measurable semantic caching layer for an AI-powered e-commerce FAQ chatbot in **3 days**.
@@ -90,13 +123,16 @@ Use this stack unless a change is necessary. Explain and get approval for materi
 
 ### Embeddings and vector search
 - Sentence Transformers
-- Model: `paraphrase-multilingual-MiniLM-L12-v2`
+- Model: `intfloat/multilingual-e5-small` (switched from `paraphrase-multilingual-MiniLM-L12-v2`
+  on Day 1 - see decision log)
 - PyTorch
 - ChromaDB (`chromadb`), persistent SQLite-backed client
 - NumPy
 
 Use normalized embeddings and ChromaDB's cosine-similarity search so similarity scores map
-directly to cosine similarity for normalized vectors. Start with exact search; the dataset is small.
+directly to cosine similarity for normalized vectors. This model requires `"query: "` /
+`"passage: "` text prefixes (see decision log) - FAQ/document text uses the passage prefix,
+user queries use the query prefix. Start with exact search; the dataset is small.
 
 ### LLM
 - Google Gemini API

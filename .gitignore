@@ -18,6 +18,7 @@ backend/*.sqlite3
 backend/app/database/*.db
 faiss_index/
 *.index
+backend/data/chroma_db/
 
 # --- Node / frontend ---
 node_modules/

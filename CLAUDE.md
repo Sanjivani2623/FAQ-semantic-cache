@@ -53,7 +53,9 @@ You may draft datasets and propose labels, but do not treat them as ground truth
 
 - Follow the stack and priorities in `PROJECT_PLAN.md`.
 - Backend: Python 3.11/3.12, FastAPI, Pydantic, Uvicorn.
-- Embeddings: `paraphrase-multilingual-MiniLM-L12-v2` through Sentence Transformers.
+- Embeddings: `intfloat/multilingual-e5-small` through Sentence Transformers (switched from
+  `paraphrase-multilingual-MiniLM-L12-v2` on Day 1 - see decision log in `PROJECT_PLAN.md`).
+  This model requires `"query: "` / `"passage: "` text prefixes at encode time.
 - Vector search: ChromaDB (persistent, SQLite-backed client), normalized embeddings, cosine similarity.
   (Switched from FAISS on Day 1 — FAISS's native `_swigfaiss` binary was blocked by Windows Smart
   App Control on the dev machine. See the decision log in `PROJECT_PLAN.md` for the full trade-off.)
