@@ -1,0 +1,239 @@
+"""Cache service: decides whether a retrieved candidate counts as a cache
+hit, and owns the runtime cache operations (insert, delete, clear) plus
+TTL/expiry enforcement at lookup time.
+
+The threshold is read from app.core.config.settings.similarity_threshold -
+this module is deliberately the ONLY place a similarity score gets compared
+against a threshold, so later code (Task 11's negation guard, Day 3's
+five-threshold benchmark sweep) reuses this function instead of
+re-implementing or hardcoding the comparison elsewhere.
+
+Task 11's negation guard (app.services.negation_guard) is applied here too,
+inside evaluate(), as the one place a candidate goes from "passes threshold"
+to "actually safe to serve as a hit" - see evaluate()'s docstring.
+
+Still NOT built here: LLM integration (Day 2) - this module only decides
+whether there is a safe cached answer, not what to do on a miss.
+"""
+from __future__ import annotations
+
+import time
+import uuid
+from dataclasses import dataclass
+
+from app.core.config import settings
+from app.services import negation_guard
+from app.services.embedding_service import embedding_service
+from app.services.faq_index_service import faq_index_service
+from app.services.vector_search import SearchResult, vector_search_service
+
+# How many extra candidates to fetch beyond top_k, so that filtering out
+# expired entries still leaves top_k genuinely-alive candidates to consider
+# (rather than just shrinking the result list when something expires).
+_EXPIRY_FILTER_MARGIN = 3
+
+
+@dataclass
+class ThresholdDecision:
+    """The outcome of running a query through retrieval + threshold validation."""
+
+    query_text: str
+    threshold: float
+    candidates: list[SearchResult]
+    is_hit: bool
+    match: SearchResult | None
+    negation_blocked: bool = False
+    """True if a candidate cleared the similarity threshold but was then
+    vetoed by Task 11's negation guard - distinct from is_hit=False due to
+    no candidate clearing threshold at all. Useful for Task 12 testing and
+    Day 3 evaluation diagnostics."""
+
+
+def _is_expired(metadata: dict, now: float) -> bool:
+    """FAQ entries have no "expires_at" key (they never expire). Runtime
+    cache entries always do (set by insert()). Treat a missing key as
+    "never expires," not as already-expired.
+    """
+    expires_at = metadata.get("expires_at")
+    return expires_at is not None and expires_at < now
+
+
+def evaluate(
+    query_text: str, top_k: int = 3, threshold: float | None = None
+) -> ThresholdDecision:
+    """Retrieve the top_k *non-expired* candidates for query_text and apply
+    the similarity threshold to the best one.
+
+    threshold defaults to settings.similarity_threshold (the app's single
+    configured value) but can be overridden per call - this is what lets
+    Day 3's benchmark sweep the five candidate thresholds (0.75, 0.80, 0.85,
+    0.90, 0.95) by passing different values in, without touching this
+    function's logic.
+
+    Returns a ThresholdDecision with the full (already expiry-filtered)
+    candidate list attached, not just the pass/fail outcome - needed later
+    for diagnosing false positives/negatives during evaluation, and for
+    Task 11's negation guard, which needs to inspect the matched text
+    itself, not just its score.
+
+    Note: this does NOT apply the negation guard - that is Task 11.
+    A query can pass the threshold here and still need to be rejected by
+    that later safety check before it's served as an actual cache hit.
+    """
+    effective_threshold = (
+        settings.similarity_threshold if threshold is None else threshold
+    )
+    now = time.time()
+
+    # Over-fetch so that excluding expired entries still leaves up to
+    # top_k genuinely live candidates, instead of silently returning fewer.
+    raw_candidates = vector_search_service.search(
+        query_text, top_k=top_k * _EXPIRY_FILTER_MARGIN
+    )
+    candidates = [c for c in raw_candidates if not _is_expired(c.metadata, now)][
+        :top_k
+    ]
+
+    if not candidates:
+        return ThresholdDecision(
+            query_text=query_text,
+            threshold=effective_threshold,
+            candidates=[],
+            is_hit=False,
+            match=None,
+        )
+
+    best = candidates[0]  # already ranked highest-similarity-first
+    passes_threshold = best.similarity >= effective_threshold
+
+    negation_blocked = False
+    is_hit = passes_threshold
+    if passes_threshold and negation_guard.is_negation_mismatch(
+        query_text, best.document
+    ):
+        # Threshold passed, but Task 11's guard vetoes it: the query
+        # negates a cancel/return intent that this candidate affirms.
+        is_hit = False
+        negation_blocked = True
+
+    return ThresholdDecision(
+        query_text=query_text,
+        threshold=effective_threshold,
+        candidates=candidates,
+        is_hit=is_hit,
+        match=best if is_hit else None,
+        negation_blocked=negation_blocked,
+    )
+
+
+@dataclass
+class CacheLookupResult:
+    """A full cache lookup, with timing attached.
+
+    lookup_latency_ms is the retrieval+threshold time the plan asks to
+    record separately from total response latency. Total latency (lookup
+    time plus LLM generation time on a miss) is Day 2's job once the LLM
+    service exists - this only measures the part that exists today.
+    """
+
+    decision: ThresholdDecision
+    lookup_latency_ms: float
+
+
+def lookup(
+    query_text: str, top_k: int = 3, threshold: float | None = None
+) -> CacheLookupResult:
+    """Run a full cache lookup (retrieval + expiry filtering + threshold)
+    and time how long it took.
+    """
+    start = time.perf_counter()
+    decision = evaluate(query_text, top_k=top_k, threshold=threshold)
+    elapsed_ms = (time.perf_counter() - start) * 1000
+    return CacheLookupResult(decision=decision, lookup_latency_ms=elapsed_ms)
+
+
+def insert(
+    question: str,
+    answer: str,
+    category: str,
+    language: str,
+    cache_eligible: bool = True,
+    ttl_seconds: int | None = None,
+) -> str:
+    """Insert a new runtime cache entry (e.g. a freshly-generated LLM answer,
+    once Day 2 wires that up).
+
+    Encoded with encode_passages() - this is document-side text being added
+    to the searchable collection, same treatment as FAQ text (see
+    embedding_service.py's prefix distinction).
+
+    Tagged source="cache" (vs. the FAQ corpus's source="faq") so clear()
+    can protect the FAQ corpus by default - see clear()'s docstring.
+
+    Returns the new entry's ID (format "CACHE-<12 hex chars>").
+    """
+    entry_id = f"CACHE-{uuid.uuid4().hex[:12]}"
+    now = time.time()
+    ttl = settings.cache_ttl_seconds if ttl_seconds is None else ttl_seconds
+    embedding = embedding_service.encode_passages([question])[0]
+
+    collection = faq_index_service.get_collection()
+    collection.upsert(
+        ids=[entry_id],
+        embeddings=[embedding.tolist()],
+        documents=[question],
+        metadatas=[
+            {
+                "category": category,
+                "answer": answer,
+                "language": language,
+                "cache_eligible": cache_eligible,
+                "source": "cache",
+                "created_at": now,
+                "expires_at": now + ttl,
+            }
+        ],
+    )
+    return entry_id
+
+
+def delete(entry_id: str) -> bool:
+    """Delete one entry by ID. Returns True if it existed, False otherwise."""
+    collection = faq_index_service.get_collection()
+    existing = collection.get(ids=[entry_id])
+    if not existing["ids"]:
+        return False
+    collection.delete(ids=[entry_id])
+    return True
+
+
+def clear(include_faqs: bool = False) -> int:
+    """Clear cache entries.
+
+    By default (include_faqs=False), only deletes runtime-inserted cache
+    entries (source=="cache") and leaves the frozen FAQ corpus
+    (source=="faq") untouched - deleting FAQ content by accident via a
+    "clear cache" action would be a bad, silent failure mode, and is a
+    deliberate product decision, not a default behaviour.
+
+    Pass include_faqs=True for a true full wipe (e.g. a dev reset script) -
+    the FAQ corpus can always be rebuilt afterwards via
+    scripts/build_faq_index.py.
+
+    Returns the number of entries deleted.
+    """
+    collection = faq_index_service.get_collection()
+
+    if include_faqs:
+        all_ids = collection.get()["ids"]
+        if not all_ids:
+            return 0
+        collection.delete(ids=all_ids)
+        return len(all_ids)
+
+    to_delete = collection.get(where={"source": "cache"})
+    ids = to_delete["ids"]
+    if not ids:
+        return 0
+    collection.delete(ids=ids)
+    return len(ids)

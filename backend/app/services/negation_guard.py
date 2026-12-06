@@ -1,0 +1,137 @@
+"""Task 11: a deliberately modest, keyword-based negation guard.
+
+This is NOT a contradiction detector. It does one narrow thing: for the
+specific intents the project plan calls out by example (cancel, return),
+it checks whether the query negates that intent near the keyword while the
+matched FAQ/cache text affirms it - e.g. "I cannot cancel my order" against
+FAQ-006 ("Can I cancel my order after placing it?").
+
+It can only turn a pass into a block. It never creates a hit on its own,
+and it is only ever applied to a candidate that has ALREADY cleared the
+similarity threshold (see cache_service.evaluate()).
+
+Known limitations (explicit, not hidden):
+- Keyword/window-based, not syntactic. It has no real understanding of
+  negation scope. "I don't think I was charged for a return" would likely
+  still be (incorrectly) flagged, because "don't" and "return" are within
+  the window.
+- A negation word that doesn't actually negate the intent still triggers
+  a false veto - e.g. "I don't know how to cancel my order" is a genuine
+  question, not a contradiction, but would be blocked.
+- Only covers the "cancel" and "return" intents (the plan's own worked
+  examples). Other categories (tracking, refunds, payments, delivery) are
+  NOT covered - e.g. Q-062 ("I am not able to track my order at all.")
+  will NOT be caught by this guard. That is a known gap, not a bug.
+- Hindi/Hinglish coverage is a short hardcoded marker/keyword list
+  (negation: नहीं / nahi / nahin; intents: कैंसिल / रद्द / रिटर्न / वापस /
+  wapas / vapas), not a language model - it will miss spellings or
+  synonyms not in these lists.
+- Assumes every FAQ/cache document's own canonical text is phrased
+  affirmatively (true for all 30 current FAQs). A future negatively-phrased
+  FAQ entry (e.g. "We do not accept returns on X") would break this
+  assumption and needs separate handling - not needed today.
+- Contraction normalization ("can't" -> "ca not") is crude and can leave
+  meaningless leftover tokens (e.g. "ca"); harmless for detection purposes
+  but a sign this is pattern-matching, not real tokenization.
+"""
+from __future__ import annotations
+
+import re
+
+# Window: how many tokens apart a negation marker and an intent keyword
+# can be and still count as "negating that intent". Scoped deliberately
+# tight-ish so a negation word elsewhere in a long sentence about a
+# different topic doesn't cause a false veto.
+_WINDOW = 5
+
+# Negation markers, as whole tokens AFTER contraction normalization
+# (see _normalize). Deliberately small and explicit - no bare "no", since
+# "no" alone is too ambiguous ("no fee applies" is affirmative, not a
+# negation of an intent).
+_NEGATION_MARKERS = {
+    "not",
+    "cannot",
+    "nahi",
+    "nahin",
+    "नहीं",
+}
+
+# Intent keyword -> token set. Only the two intents the plan calls out.
+_INTENT_KEYWORDS: dict[str, set[str]] = {
+    "cancel": {
+        "cancel",
+        "cancels",
+        "cancelled",
+        "canceled",
+        "cancelling",
+        "canceling",
+        "cancellation",
+        "कैंसिल",
+        "रद्द",
+    },
+    "return": {
+        "return",
+        "returns",
+        "returned",
+        "returning",
+        "रिटर्न",
+        "वापस",
+        "wapas",
+        "vapas",
+    },
+}
+
+# Matches "n't" as in "can't", "don't", "won't", "isn't" etc. - replaced
+# with " not" before tokenizing so "not" shows up as its own token.
+_CONTRACTION_RE = re.compile(r"n't", re.IGNORECASE)
+
+# Word-character tokenizer that also captures Devanagari code points
+# (U+0900-U+097F), so Hindi tokens aren't silently dropped.
+_TOKEN_RE = re.compile(r"[\w\u0900-\u097F]+")
+
+
+def _tokenize(text: str) -> list[str]:
+    normalized = _CONTRACTION_RE.sub(" not", text)
+    return _TOKEN_RE.findall(normalized.lower())
+
+
+def _negated_intents_in(tokens: list[str]) -> set[str]:
+    """Return the set of intent keys that appear negated within _WINDOW
+    tokens of a negation marker, anywhere in tokens.
+    """
+    marker_positions = [i for i, t in enumerate(tokens) if t in _NEGATION_MARKERS]
+    if not marker_positions:
+        return set()
+
+    negated: set[str] = set()
+    for intent_key, keywords in _INTENT_KEYWORDS.items():
+        keyword_positions = [i for i, t in enumerate(tokens) if t in keywords]
+        for kp in keyword_positions:
+            if any(abs(kp - mp) <= _WINDOW for mp in marker_positions):
+                negated.add(intent_key)
+                break
+    return negated
+
+
+def _intents_present_in(tokens: list[str]) -> set[str]:
+    """Which intent keys appear at all (negated or not) - used against the
+    matched FAQ/cache document text, which is assumed to always be
+    phrased affirmatively (see module docstring).
+    """
+    present: set[str] = set()
+    for intent_key, keywords in _INTENT_KEYWORDS.items():
+        if any(t in keywords for t in tokens):
+            present.add(intent_key)
+    return present
+
+
+def is_negation_mismatch(query_text: str, matched_document: str) -> bool:
+    """True if query_text negates a cancel/return intent that
+    matched_document affirms - i.e. this candidate should NOT be served
+    as a cache hit despite clearing the similarity threshold.
+    """
+    negated = _negated_intents_in(_tokenize(query_text))
+    if not negated:
+        return False
+    present = _intents_present_in(_tokenize(matched_document))
+    return bool(negated & present)
