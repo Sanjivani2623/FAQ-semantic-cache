@@ -1,0 +1,48 @@
+"""Pydantic schemas for POST /api/v1/chat.
+
+Kept deliberately small and flat (no nested "match" object) so the
+frontend's TypeScript types can mirror this 1:1 later, per the project
+plan's Chat Playground requirements (HIT/MISS, similarity score, latency,
+matched entry).
+"""
+from __future__ import annotations
+
+from pydantic import BaseModel, Field
+
+
+class ChatRequest(BaseModel):
+    query: str = Field(..., min_length=1, description="The user's question.")
+
+
+class ChatResponse(BaseModel):
+    query: str
+    cache_hit: bool
+
+    # Populated on a cache hit (from the matched FAQ/cache entry metadata),
+    # or on a miss once Gemini returns an answer (Task 3). `similarity`,
+    # `matched_id`, `category` stay None on a miss - there is no single
+    # matched entry to report, only (optionally) near-miss context.
+    answer: str | None = None
+    similarity: float | None = None
+    matched_id: str | None = None
+    category: str | None = None
+
+    # Miss-path only: whether a near-miss candidate's answer was used as
+    # hedge context for the Gemini call (see llm_service.py), and which
+    # entry that was - lets the frontend show "answered with related
+    # context" instead of presenting it as an ordinary fresh LLM answer.
+    used_near_miss_context: bool = False
+    near_miss_id: str | None = None
+
+    # Set if the Gemini call itself failed (rate limit, timeout, provider
+    # error) - `answer` still carries a safe user-facing fallback message
+    # in that case, this field is for logging/debugging, not display.
+    error: str | None = None
+
+    # Retrieval+threshold time, LLM generation time (None on a hit - no
+    # LLM call made), and the total. Kept as three separate fields instead
+    # of collapsing lookup+llm into "total" only, per the project plan's
+    # requirement to record LLM latency separately from lookup latency.
+    lookup_latency_ms: float
+    llm_latency_ms: float | None = None
+    total_latency_ms: float

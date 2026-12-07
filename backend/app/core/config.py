@@ -14,6 +14,11 @@ class Settings(BaseSettings):
 
     # LLM
     gemini_api_key: str = ""
+    # "gemini-2.5-flash" (the plan's original assumption) and "gemini-2.0-flash"
+    # are both retired as of this session - confirmed live against the actual
+    # API, which pointed to this replacement. Not a judgement call, just
+    # following what the provider currently serves.
+    gemini_model_name: str = "gemini-3.5-flash-lite"
 
     # Embeddings / vector search
     # intfloat/multilingual-e5-small, not the plan's original MiniLM model - see

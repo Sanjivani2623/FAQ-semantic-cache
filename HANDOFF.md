@@ -85,10 +85,41 @@ User asked whether this is a dataset-size issue. Answer discussed and agreed: pa
 
 **Resulting test strategy:** `tests/test_cache_service_core.py`'s 12 integration tests assert ONLY on behavior confirmed stable by this diagnostic run (clear positives, the plan's own negation examples, clear unrelated/contradictory misses) — deliberately excluding every case in the false-positive/false-negative lists above, so the suite won't flap when Day 3 changes the threshold. All 20 tests (8 unit + 12 integration) currently pass.
 
-## Immediate next step: Day 1 complete — ready for Day 2
-Day 1's deliverable ("a working Python semantic cache with repeatable tests") is done: embeddings, ChromaDB retrieval, configurable threshold, cache hit/miss + TTL, negation guard, and a passing pytest suite. Next session should start Day 2: FastAPI app + chat endpoint + Gemini integration (cache misses only) + TTL/invalidation endpoints + SQLite request logging + API tests, per PROJECT_PLAN.md's Day 2 backend task list. The findings logged above (Hindi/Hinglish retrieval, FAQ-018/FAQ-026-style wrong-topic hits, threshold miscalibration) are NOT Day 2 work — they're explicitly deferred to Day 3's evaluation, except the FAQ-026 near-miss fallback, which IS planned for Day 2's Gemini service (see "Planned" section above).
+## Day 2 Backend Task 3 finding: near-miss margin overlaps the negative-score range (flagged, not fixed)
+
+`llm_service.py`'s `NEAR_MISS_MARGIN = 0.05` means a miss is treated as a "near miss" (its top candidate's answer passed to Gemini as hedge context) whenever that candidate scores in `[threshold - 0.05, threshold)` — currently `[0.82, 0.87)`.
+
+Verified live:
+- **Genuine near-miss works correctly:** Q-003 ("What do order status labels like 'packed' or 'out for delivery' mean?", the documented 0.8492-vs-FAQ-002 false negative) → `used_near_miss_context: true`, `near_miss_id: "FAQ-002"`, Gemini gave a correct, on-topic hedged answer.
+- **But so does a totally unrelated query:** "What is the airspeed velocity of an unladen swallow?" scored 0.8420 against FAQ-026 ("How fast is delivery?") — inside the same `[0.82, 0.87)` band, purely by coincidence (general English-question tone, not topical relevance) — and the API response reported `used_near_miss_context: true, near_miss_id: "FAQ-026"` for it too.
+
+Root cause: `PROJECT_PLAN.md`'s own Day 1 decision log already documented that negative (should-not-match) pairs for e5-small cluster **0.74–0.90** — a range that almost entirely swallows the 0.82–0.87 near-miss band. So with the current margin, most genuine misses will register as "near misses," not just FAQ-026-shaped ones.
+
+**This is not an answer-quality bug** — `_SYSTEM_INSTRUCTION` already tells Gemini to use near-miss context "only if genuinely relevant," and it correctly ignored the irrelevant FAQ-026 context in the swallow example, giving a clean decline. The practical effect is limited to `used_near_miss_context`/`near_miss_id` in the API response being a noisy, not-very-selective signal (relevant to the frontend/Evaluation Lab later, not to answer quality today).
+
+**Decision (user's call, discussed explicitly):** left as-is for this session, not tuned. Treated the same way as the Hindi/Hinglish retrieval pattern and the hard-negative false positives above — a known limitation flagged for Day 3's formal benchmark, where real precision/recall numbers across the five candidate thresholds can inform whether/how to retune `NEAR_MISS_MARGIN` (or whether margin-tuning alone can even fix it, given the scores are this overlapped - same caveat as the hard-negative false positives already logged above). Do not silently shrink this value without re-confirming the FAQ-026 and Q-003 cases still work afterward.
+
+## Day 1 complete; Day 2 backend in progress
+
+Day 1's deliverable ("a working Python semantic cache with repeatable tests") is done: embeddings, ChromaDB retrieval, configurable threshold, cache hit/miss + TTL, negation guard, and a passing pytest suite.
+
+### Day 2 backend task checklist
+| # | Task | Status |
+|---|---|---|
+| 1 | Create the FastAPI app | ✅ Done — `app/main.py` (app instance, CORS for the future Vite frontend, startup event that warms the embedding model + opens the ChromaDB collection), `app/api/routes/health.py` (`GET /api/v1/health`). Verified: `python -m uvicorn app.main:app --reload` + `curl -UseBasicParsing http://127.0.0.1:8000/api/v1/health` → `{"status":"ok"}`, HTTP 200. |
+| 2 | Implement the chat endpoint | ✅ Done — `app/schemas/chat.py` (`ChatRequest`/`ChatResponse`), `app/api/routes/chat.py` (`POST /api/v1/chat`), wired to `cache_service.lookup()`. Hit path returns `answer`/`similarity`/`matched_id`/`category`; miss path returns `cache_hit: false` with `answer: null` (no LLM call yet — Task 3). Verified live: paraphrase of FAQ-001 → hit, similarity ~0.97, correct answer/category; an unrelated nonsense question → clean miss, `answer: null`. |
+| 3 | Integrate Gemini | ✅ Done — `app/services/llm_service.py` (`LLMService.generate_answer()`), model `gemini-3.5-flash-lite` (confirmed live — `gemini-2.5-flash` and `gemini-2.0-flash` are both retired for new users as of this session). Includes the near-miss context-assisted fallback (`NEAR_MISS_MARGIN = 0.05`, provisional). Wired into `app/api/routes/chat.py`'s miss path — folds in Task 4 ("call Gemini only on cache misses") since that's needed to test this end-to-end; see findings below for a margin-overlap issue found during verification and deliberately left unresolved (user's call). |
+| 4 | Call Gemini only on cache misses | ✅ Done — folded into Task 3 above, same commit/session. |
+| 5 | Store only eligible generated responses | Not started |
+| 6 | TTL and invalidation (endpoints) | Not started — `cache_service` already has the underlying insert/delete/clear/expiry logic from Day 1; this task is the HTTP layer (`DELETE /api/v1/cache/entries/{id}`, `POST /api/v1/cache/clear`) per `PROJECT_PLAN.md`'s endpoint table |
+| 7 | SQLite request/performance logging | Not started — `app/database/` exists as an empty stub, not yet implemented |
+| 8 | API tests | Not started |
+
+**Next step for next session:** Day 2 Backend Task 5 — store only eligible generated responses: on a cache miss where Gemini succeeds, decide cache-eligibility (no personal/order-specific/uncertain content — see `PROJECT_PLAN.md`'s "Cache safety" section) and call `cache_service.insert()` for eligible answers. Wait for user confirmation before continuing to Task 6, per `CLAUDE.md`.
 
 ## Windows-specific gotchas hit this session (useful for next session)
+- **`uvicorn.exe` (and likely other pip console-script `.exe` shims) blocked by Windows Smart App Control**, same root cause as the Day 1 FAISS block — PowerShell error: `Program 'uvicorn.exe' failed to run: An Application Control policy has blocked this file`. Fix: invoke via the trusted `python.exe` as a module instead of the generated exe shim: `python -m uvicorn app.main:app --reload`. Use `python -m <tool>` for any other console-script executable in this venv that hits the same block.
+- PowerShell's `curl` alias (`Invoke-WebRequest`) prompts with a "Script Execution Risk" warning on plain `curl <url>` and will parse the body as HTML unless told not to — use `curl -UseBasicParsing <url>` to get a clean response without the prompt.
 - PowerShell's console codepage (cp1252) can't print Hindi/Devanagari text — set `$env:PYTHONUTF8="1"` before running scripts that print non-ASCII text (and `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8` if needed too).
 - Inline `python -c "..."` with complex code (f-strings, braces, quotes) is unreliable in PowerShell — write a real `.py` file and run that instead.
 - An `.xlsx` open in Excel will cause a Python `PermissionError` on save — ask the user to close it first.
@@ -99,3 +130,4 @@ Day 1's deliverable ("a working Python semantic cache with repeatable tests") is
 - Self-retrieval similarity is NOT exactly 1.0 even for a query identical to a stored document (e.g. 0.9699, not 1.0) — this is expected, not a bug: Chroma's HNSW index is an approximate-nearest-neighbor structure, not exact search.
 - ChromaDB metadata values cannot be `None` (upsert fails) — for a field that's conceptually optional (e.g. FAQs' `expires_at`), omit the key entirely rather than setting it to `None`, and check with `metadata.get("key")` returning `None` for "not present" at read time.
 - `collection.delete(where={...})` deletes directly by a metadata filter — no need to `get()` matching ids first unless you also want the count of what was deleted (as `clear()` does, via `get()` then `delete(ids=...)`).
+- Killing a `uvicorn` process (even `Stop-Process -Force`) does not always free its port right away: `sentence-transformers`/`torch` can spawn a `multiprocessing` worker (`spawn_main(parent_pid=...)`) that inherits the listening socket handle and keeps it bound after the parent is gone, even though `Get-Process` no longer shows the original PID. If `Get-NetTCPConnection -LocalPort <port>` still shows the old (now-nonexistent) PID as owner after killing it, find and kill the orphaned `python.exe` child too (`Get-CimInstance Win32_Process -Filter "ProcessId=<id>"` on the stray PID shows the `spawn_main(parent_pid=...)` command line confirming it's the orphan) — the port frees immediately after.
