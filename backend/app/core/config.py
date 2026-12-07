@@ -34,6 +34,11 @@ class Settings(BaseSettings):
 
     # Cache
     cache_ttl_seconds: int = 86400
+    # Task 5: whether the chat endpoint writes eligible Gemini answers back
+    # into the cache. Day 3's controlled evaluation must set this to False
+    # (CACHE_STORE_GENERATED=false) so the eval queries don't insert entries
+    # and break the "FAQ corpus stays frozen during evaluation" rule.
+    cache_store_generated: bool = True
 
 
 @lru_cache

@@ -237,3 +237,77 @@ def clear(include_faqs: bool = False) -> int:
         return 0
     collection.delete(ids=ids)
     return len(ids)
+
+
+
+def delete_runtime_entry(entry_id: str) -> str:
+    """Delete one entry by ID, but only if it is a runtime cache entry.
+
+    Used by the HTTP layer (DELETE /api/v1/cache/entries/{id}). Unlike
+    delete(), this refuses to remove the frozen FAQ corpus, consistent with
+    clear()'s default of protecting FAQs.
+
+    Returns one of: "deleted", "not_found", "protected".
+    """
+    collection = faq_index_service.get_collection()
+    existing = collection.get(ids=[entry_id], include=["metadatas"])
+    if not existing["ids"]:
+        return "not_found"
+    metadata = (existing["metadatas"] or [{}])[0] or {}
+    if metadata.get("source") != "cache":
+        return "protected"
+    collection.delete(ids=[entry_id])
+    return "deleted"
+
+
+def list_entries(source: str | None = None) -> list[dict]:
+    """List entries in the collection (newest first for generated entries,
+    FAQs after). source: "faq", "cache", or None for both.
+
+    Each dict has: id, question, answer, category, language, source,
+    created_at, expires_at, expired. FAQ entries have created_at/expires_at
+    of None and are never expired.
+    """
+    collection = faq_index_service.get_collection()
+    kwargs: dict = {"include": ["documents", "metadatas"]}
+    if source is not None:
+        kwargs["where"] = {"source": source}
+    raw = collection.get(**kwargs)
+
+    now = time.time()
+    entries = []
+    for entry_id, doc, meta in zip(raw["ids"], raw["documents"], raw["metadatas"]):
+        meta = meta or {}
+        entries.append(
+            {
+                "id": entry_id,
+                "question": doc,
+                "answer": meta.get("answer"),
+                "category": meta.get("category"),
+                "language": meta.get("language"),
+                "source": meta.get("source"),
+                "created_at": meta.get("created_at"),
+                "expires_at": meta.get("expires_at"),
+                "expired": _is_expired(meta, now),
+            }
+        )
+    entries.sort(key=lambda e: (e["created_at"] is None, -(e["created_at"] or 0)))
+    return entries
+
+
+def stats() -> dict:
+    """Cache-content statistics derived from the collection itself.
+
+    Request-based metrics (hit rate, latency, LLM calls avoided) are NOT
+    here - they come from the SQLite request log (Task 7).
+    """
+    entries = list_entries()
+    generated = [e for e in entries if e["source"] == "cache"]
+    return {
+        "total_entries": len(entries),
+        "faq_entries": sum(1 for e in entries if e["source"] == "faq"),
+        "generated_entries": len(generated),
+        "expired_entries": sum(1 for e in generated if e["expired"]),
+        "similarity_threshold": settings.similarity_threshold,
+        "cache_ttl_seconds": settings.cache_ttl_seconds,
+    }

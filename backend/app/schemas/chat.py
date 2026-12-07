@@ -39,6 +39,13 @@ class ChatResponse(BaseModel):
     # in that case, this field is for logging/debugging, not display.
     error: str | None = None
 
+    # Miss-path only (Task 5): the ID of the new cache entry if this
+    # generated answer was eligible and stored, or the machine-readable
+    # reason it was not (see cache_eligibility.py / "store_disabled" /
+    # "insert_failed"). Both None on a hit.
+    stored_entry_id: str | None = None
+    not_stored_reason: str | None = None
+
     # Retrieval+threshold time, LLM generation time (None on a hit - no
     # LLM call made), and the total. Kept as three separate fields instead
     # of collapsing lookup+llm into "total" only, per the project plan's
