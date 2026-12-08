@@ -46,6 +46,22 @@
   service, not a new dependency or infrastructure change - deferred to Day 2 by design, not
   forgotten.
 
+- **Day 3 — Frontend bundler: Vite 7 with rollup replaced by its WASM build.** The frontend
+  stack is unchanged (React, TypeScript, Vite, Tailwind, Axios, Recharts, React Router, Lucide),
+  but two tooling versions are pinned for the same reason FAISS was replaced on Day 1: Windows
+  Smart App Control blocks unsigned native binaries. A throwaway scaffold (outside the repo)
+  showed Vite 8's bundler binding (`rolldown-binding.win32-x64-msvc.node`) and Vite 7's
+  `rollup.win32-x64-msvc.node` are both refused. Vite 7 with an npm override
+  (`"overrides": { "vite": { "rollup": "npm:@rollup/wasm-node@^4" } }`) built successfully
+  (`tsc` + `vite build`, Tailwind v4 utilities compiled) and served a dev server, so the frontend
+  uses Vite 7, `@vitejs/plugin-react` 5, TypeScript 5.9 and that override. Trade-off: the WASM
+  rollup is somewhat slower than native (not noticeable at this project's size) and the override
+  must be kept in `package.json`. Environment notes: `NODE_ENV=production` is set on the dev
+  machine, which makes npm skip devDependencies, so install with `npm install --include=dev`;
+  Vite's dev server listened on IPv6 only, so open `http://localhost:5173`, not `127.0.0.1`.
+  Axios, React Router, Lucide and Recharts were installed in the test but not yet imported by
+  any build, so they are expected (not verified) to be unaffected.
+
 ## Project goal
 
 Build a small, reliable, measurable semantic caching layer for an AI-powered e-commerce FAQ chatbot in **3 days**.

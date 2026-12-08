@@ -58,53 +58,44 @@ def _is_expired(metadata: dict, now: float) -> bool:
     return expires_at is not None and expires_at < now
 
 
-def evaluate(
-    query_text: str, top_k: int = 3, threshold: float | None = None
-) -> ThresholdDecision:
-    """Retrieve the top_k *non-expired* candidates for query_text and apply
-    the similarity threshold to the best one.
+@dataclass
+class HitDecision:
+    """The single hit/miss rule, applied to an already-retrieved,
+    already-expiry-filtered candidate list: the top candidate must clear
+    `threshold`, and must not be vetoed by negation_guard.is_negation_mismatch().
 
-    threshold defaults to settings.similarity_threshold (the app's single
-    configured value) but can be overridden per call - this is what lets
-    Day 3's benchmark sweep the five candidate thresholds (0.75, 0.80, 0.85,
-    0.90, 0.95) by passing different values in, without touching this
-    function's logic.
+    Deliberately smaller than ThresholdDecision - just the outcome, not the
+    query/threshold/candidates that produced it (the caller already has
+    those)."""
 
-    Returns a ThresholdDecision with the full (already expiry-filtered)
-    candidate list attached, not just the pass/fail outcome - needed later
-    for diagnosing false positives/negatives during evaluation, and for
-    Task 11's negation guard, which needs to inspect the matched text
-    itself, not just its score.
+    is_hit: bool
+    match: SearchResult | None
+    negation_blocked: bool
 
-    Note: this does NOT apply the negation guard - that is Task 11.
-    A query can pass the threshold here and still need to be rejected by
-    that later safety check before it's served as an actual cache hit.
+
+def decide_hit(
+    query_text: str, candidates: list[SearchResult], threshold: float
+) -> HitDecision:
+    """Pure function: given an already-retrieved, already-expiry-filtered
+    candidate list (ranked highest-similarity-first), decide hit or miss.
+
+    No retrieval, no settings lookup, no clock - only these three
+    arguments, so the same (query_text, candidates, threshold) always
+    produces the same HitDecision. This is what lets Day 3's benchmark
+    embed+search a query ONCE and then apply all five candidate thresholds
+    to that one candidate list, instead of re-querying ChromaDB per
+    threshold (see PROJECT_PLAN.md's Day 3 decision log: "retrieval is
+    threshold-independent").
+
+    The negation guard (Task 11) is only ever consulted once the top
+    candidate has already cleared `threshold` - it can only turn a pass
+    into a block, never create a hit on its own (see negation_guard.py).
     """
-    effective_threshold = (
-        settings.similarity_threshold if threshold is None else threshold
-    )
-    now = time.time()
-
-    # Over-fetch so that excluding expired entries still leaves up to
-    # top_k genuinely live candidates, instead of silently returning fewer.
-    raw_candidates = vector_search_service.search(
-        query_text, top_k=top_k * _EXPIRY_FILTER_MARGIN
-    )
-    candidates = [c for c in raw_candidates if not _is_expired(c.metadata, now)][
-        :top_k
-    ]
-
     if not candidates:
-        return ThresholdDecision(
-            query_text=query_text,
-            threshold=effective_threshold,
-            candidates=[],
-            is_hit=False,
-            match=None,
-        )
+        return HitDecision(is_hit=False, match=None, negation_blocked=False)
 
     best = candidates[0]  # already ranked highest-similarity-first
-    passes_threshold = best.similarity >= effective_threshold
+    passes_threshold = best.similarity >= threshold
 
     negation_blocked = False
     is_hit = passes_threshold
@@ -116,13 +107,60 @@ def evaluate(
         is_hit = False
         negation_blocked = True
 
+    return HitDecision(
+        is_hit=is_hit,
+        match=best if is_hit else None,
+        negation_blocked=negation_blocked,
+    )
+
+
+def evaluate(
+    query_text: str,
+    top_k: int = 3,
+    threshold: float | None = None,
+    source: str | None = None,
+) -> ThresholdDecision:
+    """Retrieve the top_k *non-expired* candidates for query_text and apply
+    the similarity threshold + negation guard to the best one (via
+    decide_hit() - see its docstring for the single hit/miss rule).
+
+    source: optional retrieval filter, "faq" (frozen FAQ corpus only) or
+    "cache" (runtime entries only); None (default) searches everything.
+    Day 3's evaluation uses "faq" so generated entries cannot affect it.
+
+    threshold defaults to settings.similarity_threshold (the app's single
+    configured value) but can be overridden per call - this is what lets
+    Day 3's benchmark sweep the five candidate thresholds (0.75, 0.80, 0.85,
+    0.90, 0.95) by passing different values in, without touching this
+    function's logic.
+
+    Returns a ThresholdDecision with the full (already expiry-filtered)
+    candidate list attached, not just the pass/fail outcome - needed later
+    for diagnosing false positives/negatives during evaluation.
+    """
+    effective_threshold = (
+        settings.similarity_threshold if threshold is None else threshold
+    )
+    now = time.time()
+
+    # Over-fetch so that excluding expired entries still leaves up to
+    # top_k genuinely live candidates, instead of silently returning fewer.
+    raw_candidates = vector_search_service.search(
+        query_text, top_k=top_k * _EXPIRY_FILTER_MARGIN, source=source
+    )
+    candidates = [c for c in raw_candidates if not _is_expired(c.metadata, now)][
+        :top_k
+    ]
+
+    decision = decide_hit(query_text, candidates, effective_threshold)
+
     return ThresholdDecision(
         query_text=query_text,
         threshold=effective_threshold,
         candidates=candidates,
-        is_hit=is_hit,
-        match=best if is_hit else None,
-        negation_blocked=negation_blocked,
+        is_hit=decision.is_hit,
+        match=decision.match,
+        negation_blocked=decision.negation_blocked,
     )
 
 
@@ -141,13 +179,16 @@ class CacheLookupResult:
 
 
 def lookup(
-    query_text: str, top_k: int = 3, threshold: float | None = None
+    query_text: str,
+    top_k: int = 3,
+    threshold: float | None = None,
+    source: str | None = None,
 ) -> CacheLookupResult:
     """Run a full cache lookup (retrieval + expiry filtering + threshold)
-    and time how long it took.
+    and time how long it took. `source` is passed through to evaluate().
     """
     start = time.perf_counter()
-    decision = evaluate(query_text, top_k=top_k, threshold=threshold)
+    decision = evaluate(query_text, top_k=top_k, threshold=threshold, source=source)
     elapsed_ms = (time.perf_counter() - start) * 1000
     return CacheLookupResult(decision=decision, lookup_latency_ms=elapsed_ms)
 

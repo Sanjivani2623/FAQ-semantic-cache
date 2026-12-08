@@ -121,7 +121,7 @@ Day 1's deliverable ("a working Python semantic cache with repeatable tests") is
 | 7 | SQLite request/performance logging | ✅ Done (7a + 7b + 7c), verified. 7a: `app/database/connection.py` + `request_log.py` (schema, `log_request()`, `summary()`, `recent()`). 7b: `/chat` logs every hit and miss via a background task; token capture in `llm_service`; query-text redaction (option B). 7c: read-only `GET /api/v1/analytics/summary` (`app/api/routes/analytics.py`, `app/schemas/analytics.py`) exposing `summary()`. Full design/decisions in "Day 2 Task 7 notes" below. Full suite: 92 passed. |
 | 8 | API tests | ✅ Done (8a + 8b), verified — see "Day 2 Task 8 notes" below. Every endpoint that exists now has pytest coverage (`/evaluate` from the plan's table is Day 3). Also fixed two `/chat` input-validation gaps found by the audit. Full suite: 141 passed. |
 
-**Day 2 backend checklist (Tasks 1–8) is complete.** **Next step for next session:** Day 3 per `PROJECT_PLAN.md` (including the plan's `POST /api/v1/evaluate` endpoint, which does not exist yet). Read the Day 3 section and propose a plan before starting; wait for user confirmation, per `CLAUDE.md`. Nothing from Day 2 Tasks 7–8 is committed until the user commits it.
+**Day 2 backend checklist (Tasks 1–8) is complete.** **Next step for next session:** Day 3 per `PROJECT_PLAN.md` (including the plan's `POST /api/v1/evaluate` endpoint, which does not exist yet). Read the Day 3 section and propose a plan before starting; wait for user confirmation, per `CLAUDE.md`. Day 2 Tasks 7-8 were committed in `40197c2`. **Day 3 is in progress: see "Day 3 progress" at the end of this file.**
 
 ## Day 2 Task 8 notes: API tests
 
@@ -182,3 +182,50 @@ Day 1's deliverable ("a working Python semantic cache with repeatable tests") is
 - `TestClient(app)` without `with` does NOT run the app's startup event, so the embedding model loads lazily on the first request (~7 s). Any latency measurement through TestClient must discard a warm-up request first.
 - Tooling (Claude sessions): the generic `create_file` tool writes into Claude's own sandbox, NOT onto the user's machine — files meant for the repo or for a one-off PowerShell helper must be written with Desktop Commander's `write_file` (absolute Windows path). For a throwaway helper outside the repo, `C:\Users\Public\` worked; delete it afterwards.
 - Safe pattern for "temporarily mutate uncommitted app code to prove tests can fail": copy the file to `$env:TEMP`, mutate by exact-string `.Replace` (throw if the target text isn't found), run pytest, and restore in a `finally` block with a `Get-FileHash` before/after comparison — never `git checkout` while the file has uncommitted work.
+
+
+## Day 3 progress (in progress; read this first next session)
+
+**Process reminder:** one task at a time, wait for the user's confirmation after each (CLAUDE.md). Use Desktop Commander to act on the machine. Day 3 plan was proposed and CONFIRMED by the user; nothing from Day 3 is committed yet (user commits).
+
+### Ground rules the user set for Day 3
+- Never run tests/scripts against the real `data/chroma_db` in a way that mutates it; use the `isolated_faq_index` fixture (`tests/conftest.py`).
+- No real Gemini calls without asking first (cost/quota).
+- Any eval/benchmark rows written to the request log must use a non-`"chat"` origin (`summary()` filters to `'chat'` by default).
+- Latency/accuracy numbers only from real runs; label anything indicative/small-sample; never invent README figures.
+- Flag judgment calls (threshold, dataset changes, claims) instead of deciding silently. Do not relabel data to improve scores.
+
+### Decisions already made (user-approved)
+1. **Correctness definition for the benchmark:** a hit counts as correct only if the matched FAQ id equals `expected_faq_id`. A hit on a positive query that returns the WRONG FAQ is a wrong answer served (hurts precision AND counts as a miss for recall). Precision = correct hits / all hits; recall = correct hits / 60 positives; a negative query served as a hit is a false positive.
+2. **Retrieval is threshold-independent:** embed + search each query ONCE, then apply all five thresholds (0.75/0.80/0.85/0.90/0.95) to the same candidate list. Lookup latency is therefore threshold-independent; do NOT fabricate per-threshold end-to-end latency.
+3. **Evaluation searches the 30 frozen FAQs only** (`source="faq"` filter), never generated cache entries.
+4. **Frontend stack change (approved, logged in PROJECT_PLAN.md decision log):** Vite 7 + `@vitejs/plugin-react` 5 + TypeScript 5.9 + npm override `"overrides": { "vite": { "rollup": "npm:@rollup/wasm-node@^4" } }`. Reason: Windows Smart App Control blocks the native `rolldown-binding...node` (Vite 8) and `rollup.win32-x64-msvc.node` (Vite 7). Verified in a throwaway scaffold: tsc + vite build + dev server + Tailwind v4 all work. Not yet verified: Axios/Router/Lucide/Recharts actually imported in a build.
+5. **Frontend priority order:** Evaluation Lab and Chat Playground first, then Analytics Dashboard, then Cache Explorer. `frontend/` is still EMPTY (Day 2's frontend was never built). Chat Playground must cap input at 500 chars and handle a 422 from `/chat`.
+
+### Day 3 plan status
+| Step | What | Status |
+|---|---|---|
+| 1a | `source` filter on `vector_search.search()`, `cache_service.evaluate()`/`lookup()` (default None = unchanged) | DONE. `tests/test_source_filter.py` (7). |
+| 1b | `vector_search.search_timed()` -> `TimedSearch(results, embed_ms, query_ms)`; `search()` delegates to it | DONE. `tests/test_search_timed.py` (5). embed_ms = 0.0 when no entries to search. |
+| 1c | Pure function that applies threshold + negation guard to an already-retrieved candidate list; `evaluate()` calls it (single hit/miss rule, no behaviour change) + tests | NEXT |
+| 2 | `backend/evaluation/benchmark.py` engine + `POST /api/v1/evaluate` (body: `thresholds` default the five, `repetitions` default 3). Warm model first, discard one warm-up pass, `cache_store_generated` off, no Gemini, FAQ-only. Response: per-threshold TP/FP/FN/TN, precision, recall, hit rate, FP count, avg/P95 lookup latency with embed vs query separate, FP/FN example lists, run conditions (model, dataset size, repetitions, hardware info). Persist to NEW SQLite tables `eval_run` / `eval_result`; do NOT write eval rows to `request_log` (if the optional live-LLM benchmark ever writes rows, use origin `'benchmark'`). | pending |
+| 3 | Run it for real; HUMAN GATE: show the five-threshold table, then FP/FN examples one at a time with a suspected cause (threshold / labels / retrieval / safety logic); user chooses the final threshold (0.87 still provisional) | pending |
+| 4 | Fixes for critical false positives, ONLY what the user approves in Step 3 (parked: FAQ-018 wrong-topic hit, FAQ-026 near-miss, Q-076/077/082 no-matching-FAQ false positives, Hindi/Hinglish retrieval weakness, `NEAR_MISS_MARGIN` overlap) | pending |
+| 5 | Direct-LLM vs cache-assisted comparison. NEEDS USER APPROVAL BEFORE ANY GEMINI CALL (sample size, e.g. 20; sequential vs concurrent). Label results small-sample/indicative; token savings = estimate from measured calls | pending |
+| 6 | TTL/invalidation + negation test audit; fill gaps only | pending |
+| 7 | Frontend: smoke-tested stack above; scaffold in `frontend/`, then pages in the priority order | pending |
+| 8 | README (does not exist yet), architecture diagram, limitations, interview notes; user approves every claim; user records screenshots/demo | pending |
+
+Test suite now: **153 passed** (141 + 7 + 5), 2 pre-existing `on_event` deprecation warnings.
+
+### Uncommitted Day 3 changes (as of the end of Task 1b)
+`PROJECT_PLAN.md` (decision-log entry), `backend/app/services/vector_search.py`, `backend/app/services/cache_service.py`, `backend/tests/test_source_filter.py` (new), `backend/tests/test_search_timed.py` (new), and this `HANDOFF.md` section.
+
+### Findings and gotchas from this session
+- **Real `chroma_db` files change when merely read.** Running `tests/test_cache_service_core.py` (read-only, no insert/delete/clear calls) alters `data_level0.bin`, `length.bin` and `chroma.sqlite3` with identical sizes; the logical contents (30 entries, all `source: faq`, ids/documents/metadata/embeddings) were identical before and after (verified on copies, same logical hash `7ff51ba0...af889c`). It is Chroma re-persisting its HNSW index on open, not data mutation. So a raw file hash is NOT a valid "unmutated" check for the real index; use a logical-content hash (dump ids/documents/metadatas/embeddings from a COPY of `chroma_db` via a small script) before and after. Tests using `isolated_faq_index` leave the real index byte-identical.
+- `NODE_ENV=production` is set in the Desktop Commander shell, so `npm install` silently skips devDependencies (typescript, vite plugins). Use `npm install --include=dev`.
+- Vite's dev server on this machine listens on IPv6 `::1` only: open `http://localhost:5173`, not `127.0.0.1`.
+- PowerShell pitfalls hit: `diff` is an alias for `Compare-Object` and shadows a function named `Diff` (name helpers `Show-...`); `Set-Content -Encoding UTF8` in Windows PowerShell 5.1 writes a BOM that breaks `package.json` parsing in Vite's PostCSS search (write with `[IO.File]::WriteAllText(..., (New-Object Text.UTF8Encoding($false)))`); a one-line cmd command with `set ... && (if exist ...)` and parentheses in `echo` fails; `$LASTEXITCODE` after piping into `Select-Object` is unreliable (read the actual output); a `Start-Process` dev server must be killed afterwards (kill by command line matching the temp path/port) or it keeps the port.
+- The generic `create_file` tool writes to Claude's sandbox, not the user's machine; use Desktop Commander `write_file` with absolute Windows paths for repo files.
+- Eval dataset shape: 100 queries; positives 30 en / 15 hi / 15 hinglish; negatives 28 en / 8 hi / 4 hinglish; 20 of the 40 negatives carry an `expected_faq_id`. Fields: `query_id, query_text, expected_faq_id, expected_match, category, language`.
+- Smoke-test temp folders were deleted; repo had no stray files from them.
