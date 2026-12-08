@@ -7,7 +7,7 @@ benchmarking later). Routers are added under the API prefix.
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import cache, chat, health
+from app.api.routes import analytics, cache, chat, health
 from app.services.embedding_service import embedding_service
 from app.services.faq_index_service import faq_index_service
 
@@ -39,3 +39,4 @@ def on_startup() -> None:
 app.include_router(health.router, prefix=API_PREFIX)
 app.include_router(chat.router, prefix=API_PREFIX)
 app.include_router(cache.router, prefix=API_PREFIX)
+app.include_router(analytics.router, prefix=API_PREFIX)

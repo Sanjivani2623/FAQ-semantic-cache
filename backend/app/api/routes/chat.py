@@ -14,16 +14,25 @@ decides whether it may be stored; eligible answers are written back via
 cache_service.insert(). Ineligible ones are simply not stored, and the
 response reports why (`not_stored_reason`). Storing is skipped entirely when
 settings.cache_store_generated is False (needed for Day 3's evaluation runs).
+
+Task 7: every request (hit or miss) is logged to SQLite via a background
+task, so the write happens after the response is sent. Query text is
+redacted (stored as NULL) if the cache's PII/specificity checks flag it.
 """
 import logging
 import time
 
-from fastapi import APIRouter
+from fastapi import APIRouter, BackgroundTasks
 
 from app.core.config import settings
+from app.database.request_log import RequestLogRecord, log_request
 from app.schemas.chat import ChatRequest, ChatResponse
 from app.services import cache_service
-from app.services.cache_eligibility import check_eligibility, detect_language
+from app.services.cache_eligibility import (
+    check_eligibility,
+    detect_language,
+    query_sensitivity_kind,
+)
 from app.services.llm_service import llm_service
 
 logger = logging.getLogger(__name__)
@@ -35,13 +44,49 @@ _LLM_ERROR_FALLBACK = (
 )
 
 
+def _write_request_log(query: str, fields: dict) -> None:
+    """Task 7: runs as a FastAPI background task, i.e. AFTER the response has
+    been sent, so the ~5 ms SQLite write is off the user's wait. Applies the
+    approved query-text redaction (option B): a query the cache's own PII /
+    specificity checks flag is logged with query_text NULL, not verbatim.
+    Never raises - a logging failure must not affect anything.
+    """
+    try:
+        sensitive = query_sensitivity_kind(query) is not None
+        log_request(
+            RequestLogRecord(query_text=None if sensitive else query, **fields)
+        )
+    except Exception:
+        logger.exception("Request logging failed")
+
+
 @router.post("/chat", response_model=ChatResponse)
-def chat(request: ChatRequest) -> ChatResponse:
+def chat(request: ChatRequest, background_tasks: BackgroundTasks) -> ChatResponse:
     result = cache_service.lookup(request.query)
     decision = result.decision
+    top = decision.candidates[0] if decision.candidates else None
+    # Fields common to hit and miss rows.
+    log_fields: dict = dict(
+        threshold=decision.threshold,
+        top_candidate_id=top.id if top else None,
+        top_similarity=top.similarity if top else None,
+        negation_blocked=decision.negation_blocked,
+        lookup_latency_ms=result.lookup_latency_ms,
+    )
 
     if decision.is_hit and decision.match is not None:
         match = decision.match
+        background_tasks.add_task(
+            _write_request_log,
+            request.query,
+            dict(
+                log_fields,
+                cache_hit=True,
+                matched_id=match.id,
+                matched_source=match.metadata.get("source"),
+                total_latency_ms=result.lookup_latency_ms,
+            ),
+        )
         return ChatResponse(
             query=request.query,
             cache_hit=True,
@@ -92,6 +137,24 @@ def chat(request: ChatRequest) -> ChatResponse:
 
     # Total includes the write-back time, since the user waits for it too.
     total_latency_ms = result.lookup_latency_ms + llm_result.latency_ms + store_ms
+
+    background_tasks.add_task(
+        _write_request_log,
+        request.query,
+        dict(
+            log_fields,
+            cache_hit=False,
+            used_near_miss_context=llm_result.used_near_miss_context,
+            near_miss_id=llm_result.near_miss_id,
+            llm_error=llm_result.error,
+            prompt_tokens=llm_result.prompt_tokens,
+            completion_tokens=llm_result.completion_tokens,
+            stored_entry_id=stored_entry_id,
+            not_stored_reason=not_stored_reason,
+            llm_latency_ms=llm_result.latency_ms,
+            total_latency_ms=total_latency_ms,
+        ),
+    )
 
     return ChatResponse(
         query=request.query,

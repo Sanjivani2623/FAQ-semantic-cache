@@ -19,6 +19,10 @@ backend/app/database/*.db
 faiss_index/
 *.index
 backend/data/chroma_db/
+# Request log (SQLite + its WAL side files)
+backend/data/*.db
+backend/data/*.db-wal
+backend/data/*.db-shm
 
 # --- Node / frontend ---
 node_modules/

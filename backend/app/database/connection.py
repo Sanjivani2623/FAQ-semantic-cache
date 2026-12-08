@@ -1,0 +1,110 @@
+"""SQLite connection helper and schema for request/performance logging.
+
+Day 2 Task 7. Uses the stdlib sqlite3 module (no ORM, no new dependency).
+
+Design notes:
+- One short-lived connection per call. FastAPI runs sync endpoints in a
+  threadpool, and sqlite3 connections are not thread-shareable by default,
+  so a connection per call avoids cross-thread errors entirely.
+- WAL journal mode, so analytics reads do not block request-log writes.
+- The schema is created lazily on first use (CREATE TABLE IF NOT EXISTS),
+  so it works whether or not the app's startup event ran (TestClient only
+  runs startup events when used as a context manager).
+- PRAGMA user_version records the schema version, so a future change can
+  detect and migrate an older file instead of guessing.
+"""
+from __future__ import annotations
+
+import sqlite3
+import threading
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Iterator
+
+from app.core.config import settings
+
+_BACKEND_DIR = Path(__file__).resolve().parents[2]
+
+SCHEMA_VERSION = 1
+
+_SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS request_log (
+    id                     INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at             REAL    NOT NULL,
+    origin                 TEXT    NOT NULL DEFAULT 'chat',
+    query_text             TEXT,
+    cache_hit              INTEGER NOT NULL,
+    threshold              REAL    NOT NULL,
+    top_candidate_id       TEXT,
+    top_similarity         REAL,
+    matched_id             TEXT,
+    matched_source         TEXT,
+    negation_blocked       INTEGER NOT NULL DEFAULT 0,
+    used_near_miss_context INTEGER NOT NULL DEFAULT 0,
+    near_miss_id           TEXT,
+    llm_error              TEXT,
+    prompt_tokens          INTEGER,
+    completion_tokens      INTEGER,
+    stored_entry_id        TEXT,
+    not_stored_reason      TEXT,
+    lookup_latency_ms      REAL    NOT NULL,
+    llm_latency_ms         REAL,
+    total_latency_ms       REAL    NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_request_log_created_at
+    ON request_log(created_at);
+"""
+
+_init_lock = threading.Lock()
+_initialized: set[str] = set()
+
+
+def get_db_path() -> Path:
+    """Resolve the configured DB path. Relative paths are anchored to the
+    backend/ directory, not the current working directory.
+    """
+    path = Path(settings.request_log_db_path)
+    if not path.is_absolute():
+        path = _BACKEND_DIR / path
+    return path
+
+
+def init_db(path: Path | None = None) -> Path:
+    """Create the DB file and schema if missing (idempotent). Returns the path."""
+    path = path or get_db_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(path, timeout=5.0)
+    try:
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.executescript(_SCHEMA_SQL)
+        if conn.execute("PRAGMA user_version").fetchone()[0] == 0:
+            conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+        conn.commit()
+    finally:
+        conn.close()
+    # Only marked initialized after everything above succeeded.
+    with _init_lock:
+        _initialized.add(str(path))
+    return path
+
+
+@contextmanager
+def get_connection() -> Iterator[sqlite3.Connection]:
+    """Yield a connection that commits on success, rolls back on error, and
+    is always closed. Ensures the schema exists first.
+    """
+    path = get_db_path()
+    # The exists() check also recovers if the file was deleted while the
+    # process kept running (e.g. a dev resetting the log).
+    if str(path) not in _initialized or not path.exists():
+        init_db(path)
+    conn = sqlite3.connect(path, timeout=5.0)
+    conn.row_factory = sqlite3.Row
+    try:
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()

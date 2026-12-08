@@ -7,11 +7,33 @@ matched entry).
 """
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+# Upper bound on a user question. Support questions are short; without a cap,
+# arbitrarily large input would be sent to the embedding model and (on a
+# miss) to Gemini, which is both a cost and an abuse surface. Matches the
+# length the request log truncates stored query text to.
+MAX_QUERY_CHARS = 500
 
 
 class ChatRequest(BaseModel):
-    query: str = Field(..., min_length=1, description="The user's question.")
+    query: str = Field(
+        ...,
+        min_length=1,
+        max_length=MAX_QUERY_CHARS,
+        description="The user's question (non-blank, at most 500 characters).",
+    )
+
+    @field_validator("query")
+    @classmethod
+    def query_must_not_be_blank(cls, value: str) -> str:
+        # min_length=1 alone accepts "   " (length 3). A whitespace-only
+        # query carries no question, so reject it before any embedding or
+        # LLM work. The value is returned unchanged - not stripped - so the
+        # response keeps echoing exactly what the user sent.
+        if not value.strip():
+            raise ValueError("query must not be blank")
+        return value
 
 
 class ChatResponse(BaseModel):

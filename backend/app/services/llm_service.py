@@ -72,6 +72,11 @@ class LLMAnswer:
     reports what happened.
     """
     latency_ms: float
+    prompt_tokens: int | None = None
+    completion_tokens: int | None = None
+    """Provider-reported usage (Task 7), straight from the response's
+    usage_metadata. None when the call failed or the provider reported none -
+    never estimated."""
 
 
 class LLMService:
@@ -143,12 +148,15 @@ class LLMService:
                 ),
             )
             elapsed_ms = (time.perf_counter() - start) * 1000
+            usage = getattr(response, "usage_metadata", None)
             return LLMAnswer(
                 answer=response.text,
                 used_near_miss_context=near_miss is not None,
                 near_miss_id=near_miss.id if near_miss else None,
                 error=None,
                 latency_ms=elapsed_ms,
+                prompt_tokens=getattr(usage, "prompt_token_count", None),
+                completion_tokens=getattr(usage, "candidates_token_count", None),
             )
         except Exception as e:
             # Broad on purpose: covers google.genai's own ClientError /

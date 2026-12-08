@@ -40,6 +40,11 @@ class Settings(BaseSettings):
     # and break the "FAQ corpus stays frozen during evaluation" rule.
     cache_store_generated: bool = True
 
+    # Task 7: SQLite request/performance log. A relative path is resolved
+    # against the backend/ directory (not the current working directory), so
+    # uvicorn, scripts, and tests all agree on where the file lives.
+    request_log_db_path: str = "data/request_log.db"
+
 
 @lru_cache
 def get_settings() -> Settings:

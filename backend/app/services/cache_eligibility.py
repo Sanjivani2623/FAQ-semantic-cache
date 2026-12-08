@@ -144,6 +144,19 @@ def detect_language(text: str) -> str:
     return "hi" if re.search(r"[\u0900-\u097F]", text) else "en"
 
 
+def query_sensitivity_kind(text: str) -> str | None:
+    """Return why a user query should NOT be written to the request log
+    verbatim (structured PII, or order/payment/date specifics), else None.
+
+    Task 7's query-text redaction (approved option B) reuses the same two
+    checks the cache applies to query-side eligibility, so the log and the
+    cache share one definition of "sensitive". Same limitation as the rest of
+    this module: regex-based, no personal-name detection, and it over-redacts
+    harmlessly (a query mentioning a date is dropped from the log too).
+    """
+    return _pii_kind(text) or _query_specificity_kind(text)
+
+
 def check_eligibility(
     query: str,
     answer: str | None,
