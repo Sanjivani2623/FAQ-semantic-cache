@@ -1,0 +1,2331 @@
+{
+  "0.75": {
+    "false_positive_examples": [
+      {
+        "query_id": "Q-062",
+        "query_text": "I am not able to track my order at all.",
+        "expected_faq_id": "FAQ-001",
+        "category": "order_tracking",
+        "language": "en",
+        "matched_id": "FAQ-003",
+        "similarity": 0.8756792545318604,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-063",
+        "query_text": "I don't want to return this item anymore.",
+        "expected_faq_id": "FAQ-013",
+        "category": "returns",
+        "language": "en",
+        "matched_id": "FAQ-018",
+        "similarity": 0.848058819770813,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-064",
+        "query_text": "My refund never arrived even after a week.",
+        "expected_faq_id": "FAQ-016",
+        "category": "refunds",
+        "language": "en",
+        "matched_id": "FAQ-016",
+        "similarity": 0.839802622795105,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-065",
+        "query_text": "None of the payment methods are working for me.",
+        "expected_faq_id": "FAQ-021",
+        "category": "payments",
+        "language": "en",
+        "matched_id": "FAQ-023",
+        "similarity": 0.8322542905807495,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-066",
+        "query_text": "My order did not arrive within 20 minutes.",
+        "expected_faq_id": "FAQ-026",
+        "category": "delivery_and_shipping",
+        "language": "en",
+        "matched_id": "FAQ-003",
+        "similarity": 0.8305463194847107,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-067",
+        "query_text": "I was charged a cancellation fee even though I cancelled on time.",
+        "expected_faq_id": "FAQ-009",
+        "category": "order_cancellation",
+        "language": "en",
+        "matched_id": "FAQ-009",
+        "similarity": 0.8557617664337158,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-068",
+        "query_text": "I can't return this product, the app won't let me.",
+        "expected_faq_id": "FAQ-012",
+        "category": "returns",
+        "language": "en",
+        "matched_id": "FAQ-018",
+        "similarity": 0.8423475623130798,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-069",
+        "query_text": "आप मेरे इलाके में डिलीवरी नहीं करते।",
+        "expected_faq_id": "FAQ-027",
+        "category": "delivery_and_shipping",
+        "language": "hi",
+        "matched_id": "FAQ-005",
+        "similarity": 0.8684065341949463,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-070",
+        "query_text": "मैं कैश ऑन डिलीवरी से पेमेंट नहीं करना चाहता, अब क्या करूं?",
+        "expected_faq_id": "FAQ-022",
+        "category": "payments",
+        "language": "hi",
+        "matched_id": "FAQ-023",
+        "similarity": 0.8844408988952637,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-071",
+        "query_text": "डिलीवरी वाले ने मेरे निर्देशों का पालन नहीं किया।",
+        "expected_faq_id": "FAQ-030",
+        "category": "delivery_and_shipping",
+        "language": "hi",
+        "matched_id": "FAQ-005",
+        "similarity": 0.8640017509460449,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-072",
+        "query_text": "मेरा रिफंड स्टेटस कई दिनों से पेंडिंग दिखा रहा है।",
+        "expected_faq_id": "FAQ-019",
+        "category": "refunds",
+        "language": "hi",
+        "matched_id": "FAQ-016",
+        "similarity": 0.8585221171379089,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-073",
+        "query_text": "मैं अपना ऑर्डर कैंसिल नहीं कर पा रहा हूं।",
+        "expected_faq_id": "FAQ-007",
+        "category": "order_cancellation",
+        "language": "hi",
+        "matched_id": "FAQ-003",
+        "similarity": 0.8688080906867981,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-074",
+        "query_text": "Order status samajh nahi aa raha, kuch galat dikha raha hai.",
+        "expected_faq_id": "FAQ-002",
+        "category": "order_tracking",
+        "language": "hinglish",
+        "matched_id": "FAQ-002",
+        "similarity": 0.8312942385673523,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-075",
+        "query_text": "Mujhse delivery charge galat tarike se liya gaya.",
+        "expected_faq_id": "FAQ-028",
+        "category": "delivery_and_shipping",
+        "language": "hinglish",
+        "matched_id": "FAQ-028",
+        "similarity": 0.8593787550926208,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-076",
+        "query_text": "Can I cancel my refund request?",
+        "expected_faq_id": null,
+        "category": "refunds",
+        "language": "en",
+        "matched_id": "FAQ-020",
+        "similarity": 0.8995200395584106,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-077",
+        "query_text": "Can I cancel my return request?",
+        "expected_faq_id": null,
+        "category": "returns",
+        "language": "en",
+        "matched_id": "FAQ-020",
+        "similarity": 0.8810942769050598,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-078",
+        "query_text": "Who delivers faster, you or other apps?",
+        "expected_faq_id": null,
+        "category": "delivery_and_shipping",
+        "language": "en",
+        "matched_id": "FAQ-026",
+        "similarity": 0.8784884214401245,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-079",
+        "query_text": "Can I track someone else's order for them?",
+        "expected_faq_id": "FAQ-001",
+        "category": "order_tracking",
+        "language": "en",
+        "matched_id": "FAQ-001",
+        "similarity": 0.8961771726608276,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-080",
+        "query_text": "Is Cash on Delivery safe from fraud?",
+        "expected_faq_id": "FAQ-022",
+        "category": "payments",
+        "language": "en",
+        "matched_id": "FAQ-022",
+        "similarity": 0.8907142877578735,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-081",
+        "query_text": "Can I add a cash tip for the delivery partner?",
+        "expected_faq_id": "FAQ-022",
+        "category": "payments",
+        "language": "en",
+        "matched_id": "FAQ-022",
+        "similarity": 0.8841943144798279,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-082",
+        "query_text": "Can I change my delivery address after placing the order?",
+        "expected_faq_id": null,
+        "category": "delivery_and_shipping",
+        "language": "en",
+        "matched_id": "FAQ-006",
+        "similarity": 0.9035874605178833,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-083",
+        "query_text": "Why was I charged twice for the same order?",
+        "expected_faq_id": "FAQ-023",
+        "category": "payments",
+        "language": "en",
+        "matched_id": "FAQ-018",
+        "similarity": 0.8470643758773804,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-084",
+        "query_text": "Can I exchange this item for a different size instead of returning it?",
+        "expected_faq_id": null,
+        "category": "returns",
+        "language": "en",
+        "matched_id": "FAQ-012",
+        "similarity": 0.8759876489639282,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-085",
+        "query_text": "क्या मैं ऑर्डर कैंसिल करने के बाद वही ऑर्डर दोबारा लगा सकता हूं?",
+        "expected_faq_id": "FAQ-006",
+        "category": "order_cancellation",
+        "language": "hi",
+        "matched_id": "FAQ-006",
+        "similarity": 0.8923851847648621,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-086",
+        "query_text": "What's the weather like today?",
+        "expected_faq_id": null,
+        "category": "unrelated",
+        "language": "en",
+        "matched_id": "FAQ-026",
+        "similarity": 0.8121451139450073,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-087",
+        "query_text": "Can you help me write a poem?",
+        "expected_faq_id": null,
+        "category": "unrelated",
+        "language": "en",
+        "matched_id": "FAQ-030",
+        "similarity": 0.8275272250175476,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-088",
+        "query_text": "Do you sell mobile phones and electronics?",
+        "expected_faq_id": null,
+        "category": "unrelated",
+        "language": "en",
+        "matched_id": "FAQ-011",
+        "similarity": 0.8216433525085449,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-090",
+        "query_text": "Are you a human or a bot?",
+        "expected_faq_id": null,
+        "category": "unrelated",
+        "language": "en",
+        "matched_id": "FAQ-023",
+        "similarity": 0.8152356147766113,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-091",
+        "query_text": "Can I apply for a delivery partner job with you?",
+        "expected_faq_id": null,
+        "category": "unrelated",
+        "language": "en",
+        "matched_id": "FAQ-030",
+        "similarity": 0.8595112562179565,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-092",
+        "query_text": "Tell me a joke.",
+        "expected_faq_id": null,
+        "category": "unrelated",
+        "language": "en",
+        "matched_id": "FAQ-023",
+        "similarity": 0.8047144412994385,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-093",
+        "query_text": "What is your company's stock price?",
+        "expected_faq_id": null,
+        "category": "unrelated",
+        "language": "en",
+        "matched_id": "FAQ-009",
+        "similarity": 0.8185438513755798,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-094",
+        "query_text": "Can you recommend a good recipe for dinner?",
+        "expected_faq_id": null,
+        "category": "unrelated",
+        "language": "en",
+        "matched_id": "FAQ-030",
+        "similarity": 0.8321926593780518,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-095",
+        "query_text": "Do you have a loyalty or rewards program?",
+        "expected_faq_id": null,
+        "category": "unrelated",
+        "language": "en",
+        "matched_id": "FAQ-025",
+        "similarity": 0.8318333029747009,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-096",
+        "query_text": "आज मौसम कैसा है?",
+        "expected_faq_id": null,
+        "category": "unrelated",
+        "language": "hi",
+        "matched_id": "FAQ-026",
+        "similarity": 0.8149689435958862,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-097",
+        "query_text": "क्या आप इंसान हैं या रोबोट?",
+        "expected_faq_id": null,
+        "category": "unrelated",
+        "language": "hi",
+        "matched_id": "FAQ-015",
+        "similarity": 0.818435788154602,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-098",
+        "query_text": "Aap kaunsi company ke liye kaam karte ho?",
+        "expected_faq_id": null,
+        "category": "unrelated",
+        "language": "hinglish",
+        "matched_id": "FAQ-024",
+        "similarity": 0.8626962304115295,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-099",
+        "query_text": "Mujhe delivery partner ki job chahiye, kaise apply karoon?",
+        "expected_faq_id": null,
+        "category": "unrelated",
+        "language": "hinglish",
+        "matched_id": "FAQ-005",
+        "similarity": 0.842214822769165,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-100",
+        "query_text": "What is your refund policy for a flight ticket I booked?",
+        "expected_faq_id": null,
+        "category": "unrelated",
+        "language": "en",
+        "matched_id": "FAQ-017",
+        "similarity": 0.8693050146102905,
+        "reason": "unexpected_hit"
+      }
+    ],
+    "false_negative_examples": [
+      {
+        "query_id": "Q-004",
+        "query_text": "Order ka status kya kya hota hai, jaise packed ya out for delivery?",
+        "expected_faq_id": "FAQ-002",
+        "category": "order_tracking",
+        "language": "hinglish",
+        "matched_id": "FAQ-022",
+        "similarity": 0.8572831153869629,
+        "reason": "wrong_faq"
+      },
+      {
+        "query_id": "Q-005",
+        "query_text": "The delivery map hasn't moved in a while, what's going on?",
+        "expected_faq_id": "FAQ-003",
+        "category": "order_tracking",
+        "language": "en",
+        "matched_id": "FAQ-005",
+        "similarity": 0.8710798025131226,
+        "reason": "wrong_faq"
+      },
+      {
+        "query_id": "Q-013",
+        "query_text": "How much time do I have to cancel before it's too late?",
+        "expected_faq_id": "FAQ-007",
+        "category": "order_cancellation",
+        "language": "en",
+        "matched_id": "FAQ-020",
+        "similarity": 0.8756120800971985,
+        "reason": "wrong_faq"
+      },
+      {
+        "query_id": "Q-014",
+        "query_text": "ऑर्डर कैंसिल करने के लिए कितना समय मिलता है?",
+        "expected_faq_id": "FAQ-007",
+        "category": "order_cancellation",
+        "language": "hi",
+        "matched_id": "FAQ-001",
+        "similarity": 0.8231412172317505,
+        "reason": "wrong_faq"
+      },
+      {
+        "query_id": "Q-017",
+        "query_text": "Do you charge anything if I cancel my order?",
+        "expected_faq_id": "FAQ-009",
+        "category": "order_cancellation",
+        "language": "en",
+        "matched_id": "FAQ-006",
+        "similarity": 0.9011149406433105,
+        "reason": "wrong_faq"
+      },
+      {
+        "query_id": "Q-021",
+        "query_text": "Can I return fruits or vegetables if I don't want them anymore?",
+        "expected_faq_id": "FAQ-011",
+        "category": "returns",
+        "language": "en",
+        "matched_id": "FAQ-012",
+        "similarity": 0.9037700295448303,
+        "reason": "wrong_faq"
+      },
+      {
+        "query_id": "Q-022",
+        "query_text": "क्या मैं फल या सब्ज़ियां वापस कर सकता हूं अगर मुझे नहीं चाहिए?",
+        "expected_faq_id": "FAQ-011",
+        "category": "returns",
+        "language": "hi",
+        "matched_id": "FAQ-012",
+        "similarity": 0.885482907295227,
+        "reason": "wrong_faq"
+      },
+      {
+        "query_id": "Q-024",
+        "query_text": "Agar packaged item jaise shampoo kharab nikle, return kar sakte hain kya?",
+        "expected_faq_id": "FAQ-012",
+        "category": "returns",
+        "language": "hinglish",
+        "matched_id": "FAQ-014",
+        "similarity": 0.8627448081970215,
+        "reason": "wrong_faq"
+      },
+      {
+        "query_id": "Q-028",
+        "query_text": "Kaunse products return nahi ho sakte delivery ke baad?",
+        "expected_faq_id": "FAQ-014",
+        "category": "returns",
+        "language": "hinglish",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-029",
+        "query_text": "Do I have to give the item back physically to get a refund?",
+        "expected_faq_id": "FAQ-015",
+        "category": "returns",
+        "language": "en",
+        "matched_id": "FAQ-018",
+        "similarity": 0.8921865224838257,
+        "reason": "wrong_faq"
+      },
+      {
+        "query_id": "Q-052",
+        "query_text": "Order kitni jaldi deliver ho jata hai?",
+        "expected_faq_id": "FAQ-026",
+        "category": "delivery_and_shipping",
+        "language": "hinglish",
+        "matched_id": "FAQ-022",
+        "similarity": 0.840686023235321,
+        "reason": "wrong_faq"
+      },
+      {
+        "query_id": "Q-060",
+        "query_text": "Kya main delivery wale ko bol sakta hoon ki order door par rakh de?",
+        "expected_faq_id": "FAQ-030",
+        "category": "delivery_and_shipping",
+        "language": "hinglish",
+        "matched_id": "FAQ-022",
+        "similarity": 0.8630332946777344,
+        "reason": "wrong_faq"
+      }
+    ]
+  },
+  "0.80": {
+    "false_positive_examples": [
+      {
+        "query_id": "Q-062",
+        "query_text": "I am not able to track my order at all.",
+        "expected_faq_id": "FAQ-001",
+        "category": "order_tracking",
+        "language": "en",
+        "matched_id": "FAQ-003",
+        "similarity": 0.8756792545318604,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-063",
+        "query_text": "I don't want to return this item anymore.",
+        "expected_faq_id": "FAQ-013",
+        "category": "returns",
+        "language": "en",
+        "matched_id": "FAQ-018",
+        "similarity": 0.848058819770813,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-064",
+        "query_text": "My refund never arrived even after a week.",
+        "expected_faq_id": "FAQ-016",
+        "category": "refunds",
+        "language": "en",
+        "matched_id": "FAQ-016",
+        "similarity": 0.839802622795105,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-065",
+        "query_text": "None of the payment methods are working for me.",
+        "expected_faq_id": "FAQ-021",
+        "category": "payments",
+        "language": "en",
+        "matched_id": "FAQ-023",
+        "similarity": 0.8322542905807495,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-066",
+        "query_text": "My order did not arrive within 20 minutes.",
+        "expected_faq_id": "FAQ-026",
+        "category": "delivery_and_shipping",
+        "language": "en",
+        "matched_id": "FAQ-003",
+        "similarity": 0.8305463194847107,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-067",
+        "query_text": "I was charged a cancellation fee even though I cancelled on time.",
+        "expected_faq_id": "FAQ-009",
+        "category": "order_cancellation",
+        "language": "en",
+        "matched_id": "FAQ-009",
+        "similarity": 0.8557617664337158,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-068",
+        "query_text": "I can't return this product, the app won't let me.",
+        "expected_faq_id": "FAQ-012",
+        "category": "returns",
+        "language": "en",
+        "matched_id": "FAQ-018",
+        "similarity": 0.8423475623130798,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-069",
+        "query_text": "आप मेरे इलाके में डिलीवरी नहीं करते।",
+        "expected_faq_id": "FAQ-027",
+        "category": "delivery_and_shipping",
+        "language": "hi",
+        "matched_id": "FAQ-005",
+        "similarity": 0.8684065341949463,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-070",
+        "query_text": "मैं कैश ऑन डिलीवरी से पेमेंट नहीं करना चाहता, अब क्या करूं?",
+        "expected_faq_id": "FAQ-022",
+        "category": "payments",
+        "language": "hi",
+        "matched_id": "FAQ-023",
+        "similarity": 0.8844408988952637,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-071",
+        "query_text": "डिलीवरी वाले ने मेरे निर्देशों का पालन नहीं किया।",
+        "expected_faq_id": "FAQ-030",
+        "category": "delivery_and_shipping",
+        "language": "hi",
+        "matched_id": "FAQ-005",
+        "similarity": 0.8640017509460449,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-072",
+        "query_text": "मेरा रिफंड स्टेटस कई दिनों से पेंडिंग दिखा रहा है।",
+        "expected_faq_id": "FAQ-019",
+        "category": "refunds",
+        "language": "hi",
+        "matched_id": "FAQ-016",
+        "similarity": 0.8585221171379089,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-073",
+        "query_text": "मैं अपना ऑर्डर कैंसिल नहीं कर पा रहा हूं।",
+        "expected_faq_id": "FAQ-007",
+        "category": "order_cancellation",
+        "language": "hi",
+        "matched_id": "FAQ-003",
+        "similarity": 0.8688080906867981,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-074",
+        "query_text": "Order status samajh nahi aa raha, kuch galat dikha raha hai.",
+        "expected_faq_id": "FAQ-002",
+        "category": "order_tracking",
+        "language": "hinglish",
+        "matched_id": "FAQ-002",
+        "similarity": 0.8312942385673523,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-075",
+        "query_text": "Mujhse delivery charge galat tarike se liya gaya.",
+        "expected_faq_id": "FAQ-028",
+        "category": "delivery_and_shipping",
+        "language": "hinglish",
+        "matched_id": "FAQ-028",
+        "similarity": 0.8593787550926208,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-076",
+        "query_text": "Can I cancel my refund request?",
+        "expected_faq_id": null,
+        "category": "refunds",
+        "language": "en",
+        "matched_id": "FAQ-020",
+        "similarity": 0.8995200395584106,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-077",
+        "query_text": "Can I cancel my return request?",
+        "expected_faq_id": null,
+        "category": "returns",
+        "language": "en",
+        "matched_id": "FAQ-020",
+        "similarity": 0.8810942769050598,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-078",
+        "query_text": "Who delivers faster, you or other apps?",
+        "expected_faq_id": null,
+        "category": "delivery_and_shipping",
+        "language": "en",
+        "matched_id": "FAQ-026",
+        "similarity": 0.8784884214401245,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-079",
+        "query_text": "Can I track someone else's order for them?",
+        "expected_faq_id": "FAQ-001",
+        "category": "order_tracking",
+        "language": "en",
+        "matched_id": "FAQ-001",
+        "similarity": 0.8961771726608276,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-080",
+        "query_text": "Is Cash on Delivery safe from fraud?",
+        "expected_faq_id": "FAQ-022",
+        "category": "payments",
+        "language": "en",
+        "matched_id": "FAQ-022",
+        "similarity": 0.8907142877578735,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-081",
+        "query_text": "Can I add a cash tip for the delivery partner?",
+        "expected_faq_id": "FAQ-022",
+        "category": "payments",
+        "language": "en",
+        "matched_id": "FAQ-022",
+        "similarity": 0.8841943144798279,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-082",
+        "query_text": "Can I change my delivery address after placing the order?",
+        "expected_faq_id": null,
+        "category": "delivery_and_shipping",
+        "language": "en",
+        "matched_id": "FAQ-006",
+        "similarity": 0.9035874605178833,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-083",
+        "query_text": "Why was I charged twice for the same order?",
+        "expected_faq_id": "FAQ-023",
+        "category": "payments",
+        "language": "en",
+        "matched_id": "FAQ-018",
+        "similarity": 0.8470643758773804,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-084",
+        "query_text": "Can I exchange this item for a different size instead of returning it?",
+        "expected_faq_id": null,
+        "category": "returns",
+        "language": "en",
+        "matched_id": "FAQ-012",
+        "similarity": 0.8759876489639282,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-085",
+        "query_text": "क्या मैं ऑर्डर कैंसिल करने के बाद वही ऑर्डर दोबारा लगा सकता हूं?",
+        "expected_faq_id": "FAQ-006",
+        "category": "order_cancellation",
+        "language": "hi",
+        "matched_id": "FAQ-006",
+        "similarity": 0.8923851847648621,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-086",
+        "query_text": "What's the weather like today?",
+        "expected_faq_id": null,
+        "category": "unrelated",
+        "language": "en",
+        "matched_id": "FAQ-026",
+        "similarity": 0.8121451139450073,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-087",
+        "query_text": "Can you help me write a poem?",
+        "expected_faq_id": null,
+        "category": "unrelated",
+        "language": "en",
+        "matched_id": "FAQ-030",
+        "similarity": 0.8275272250175476,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-088",
+        "query_text": "Do you sell mobile phones and electronics?",
+        "expected_faq_id": null,
+        "category": "unrelated",
+        "language": "en",
+        "matched_id": "FAQ-011",
+        "similarity": 0.8216433525085449,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-090",
+        "query_text": "Are you a human or a bot?",
+        "expected_faq_id": null,
+        "category": "unrelated",
+        "language": "en",
+        "matched_id": "FAQ-023",
+        "similarity": 0.8152356147766113,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-091",
+        "query_text": "Can I apply for a delivery partner job with you?",
+        "expected_faq_id": null,
+        "category": "unrelated",
+        "language": "en",
+        "matched_id": "FAQ-030",
+        "similarity": 0.8595112562179565,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-092",
+        "query_text": "Tell me a joke.",
+        "expected_faq_id": null,
+        "category": "unrelated",
+        "language": "en",
+        "matched_id": "FAQ-023",
+        "similarity": 0.8047144412994385,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-093",
+        "query_text": "What is your company's stock price?",
+        "expected_faq_id": null,
+        "category": "unrelated",
+        "language": "en",
+        "matched_id": "FAQ-009",
+        "similarity": 0.8185438513755798,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-094",
+        "query_text": "Can you recommend a good recipe for dinner?",
+        "expected_faq_id": null,
+        "category": "unrelated",
+        "language": "en",
+        "matched_id": "FAQ-030",
+        "similarity": 0.8321926593780518,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-095",
+        "query_text": "Do you have a loyalty or rewards program?",
+        "expected_faq_id": null,
+        "category": "unrelated",
+        "language": "en",
+        "matched_id": "FAQ-025",
+        "similarity": 0.8318333029747009,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-096",
+        "query_text": "आज मौसम कैसा है?",
+        "expected_faq_id": null,
+        "category": "unrelated",
+        "language": "hi",
+        "matched_id": "FAQ-026",
+        "similarity": 0.8149689435958862,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-097",
+        "query_text": "क्या आप इंसान हैं या रोबोट?",
+        "expected_faq_id": null,
+        "category": "unrelated",
+        "language": "hi",
+        "matched_id": "FAQ-015",
+        "similarity": 0.818435788154602,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-098",
+        "query_text": "Aap kaunsi company ke liye kaam karte ho?",
+        "expected_faq_id": null,
+        "category": "unrelated",
+        "language": "hinglish",
+        "matched_id": "FAQ-024",
+        "similarity": 0.8626962304115295,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-099",
+        "query_text": "Mujhe delivery partner ki job chahiye, kaise apply karoon?",
+        "expected_faq_id": null,
+        "category": "unrelated",
+        "language": "hinglish",
+        "matched_id": "FAQ-005",
+        "similarity": 0.842214822769165,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-100",
+        "query_text": "What is your refund policy for a flight ticket I booked?",
+        "expected_faq_id": null,
+        "category": "unrelated",
+        "language": "en",
+        "matched_id": "FAQ-017",
+        "similarity": 0.8693050146102905,
+        "reason": "unexpected_hit"
+      }
+    ],
+    "false_negative_examples": [
+      {
+        "query_id": "Q-004",
+        "query_text": "Order ka status kya kya hota hai, jaise packed ya out for delivery?",
+        "expected_faq_id": "FAQ-002",
+        "category": "order_tracking",
+        "language": "hinglish",
+        "matched_id": "FAQ-022",
+        "similarity": 0.8572831153869629,
+        "reason": "wrong_faq"
+      },
+      {
+        "query_id": "Q-005",
+        "query_text": "The delivery map hasn't moved in a while, what's going on?",
+        "expected_faq_id": "FAQ-003",
+        "category": "order_tracking",
+        "language": "en",
+        "matched_id": "FAQ-005",
+        "similarity": 0.8710798025131226,
+        "reason": "wrong_faq"
+      },
+      {
+        "query_id": "Q-013",
+        "query_text": "How much time do I have to cancel before it's too late?",
+        "expected_faq_id": "FAQ-007",
+        "category": "order_cancellation",
+        "language": "en",
+        "matched_id": "FAQ-020",
+        "similarity": 0.8756120800971985,
+        "reason": "wrong_faq"
+      },
+      {
+        "query_id": "Q-014",
+        "query_text": "ऑर्डर कैंसिल करने के लिए कितना समय मिलता है?",
+        "expected_faq_id": "FAQ-007",
+        "category": "order_cancellation",
+        "language": "hi",
+        "matched_id": "FAQ-001",
+        "similarity": 0.8231412172317505,
+        "reason": "wrong_faq"
+      },
+      {
+        "query_id": "Q-017",
+        "query_text": "Do you charge anything if I cancel my order?",
+        "expected_faq_id": "FAQ-009",
+        "category": "order_cancellation",
+        "language": "en",
+        "matched_id": "FAQ-006",
+        "similarity": 0.9011149406433105,
+        "reason": "wrong_faq"
+      },
+      {
+        "query_id": "Q-021",
+        "query_text": "Can I return fruits or vegetables if I don't want them anymore?",
+        "expected_faq_id": "FAQ-011",
+        "category": "returns",
+        "language": "en",
+        "matched_id": "FAQ-012",
+        "similarity": 0.9037700295448303,
+        "reason": "wrong_faq"
+      },
+      {
+        "query_id": "Q-022",
+        "query_text": "क्या मैं फल या सब्ज़ियां वापस कर सकता हूं अगर मुझे नहीं चाहिए?",
+        "expected_faq_id": "FAQ-011",
+        "category": "returns",
+        "language": "hi",
+        "matched_id": "FAQ-012",
+        "similarity": 0.885482907295227,
+        "reason": "wrong_faq"
+      },
+      {
+        "query_id": "Q-024",
+        "query_text": "Agar packaged item jaise shampoo kharab nikle, return kar sakte hain kya?",
+        "expected_faq_id": "FAQ-012",
+        "category": "returns",
+        "language": "hinglish",
+        "matched_id": "FAQ-014",
+        "similarity": 0.8627448081970215,
+        "reason": "wrong_faq"
+      },
+      {
+        "query_id": "Q-028",
+        "query_text": "Kaunse products return nahi ho sakte delivery ke baad?",
+        "expected_faq_id": "FAQ-014",
+        "category": "returns",
+        "language": "hinglish",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-029",
+        "query_text": "Do I have to give the item back physically to get a refund?",
+        "expected_faq_id": "FAQ-015",
+        "category": "returns",
+        "language": "en",
+        "matched_id": "FAQ-018",
+        "similarity": 0.8921865224838257,
+        "reason": "wrong_faq"
+      },
+      {
+        "query_id": "Q-052",
+        "query_text": "Order kitni jaldi deliver ho jata hai?",
+        "expected_faq_id": "FAQ-026",
+        "category": "delivery_and_shipping",
+        "language": "hinglish",
+        "matched_id": "FAQ-022",
+        "similarity": 0.840686023235321,
+        "reason": "wrong_faq"
+      },
+      {
+        "query_id": "Q-060",
+        "query_text": "Kya main delivery wale ko bol sakta hoon ki order door par rakh de?",
+        "expected_faq_id": "FAQ-030",
+        "category": "delivery_and_shipping",
+        "language": "hinglish",
+        "matched_id": "FAQ-022",
+        "similarity": 0.8630332946777344,
+        "reason": "wrong_faq"
+      }
+    ]
+  },
+  "0.85": {
+    "false_positive_examples": [
+      {
+        "query_id": "Q-062",
+        "query_text": "I am not able to track my order at all.",
+        "expected_faq_id": "FAQ-001",
+        "category": "order_tracking",
+        "language": "en",
+        "matched_id": "FAQ-003",
+        "similarity": 0.8756792545318604,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-067",
+        "query_text": "I was charged a cancellation fee even though I cancelled on time.",
+        "expected_faq_id": "FAQ-009",
+        "category": "order_cancellation",
+        "language": "en",
+        "matched_id": "FAQ-009",
+        "similarity": 0.8557617664337158,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-069",
+        "query_text": "आप मेरे इलाके में डिलीवरी नहीं करते।",
+        "expected_faq_id": "FAQ-027",
+        "category": "delivery_and_shipping",
+        "language": "hi",
+        "matched_id": "FAQ-005",
+        "similarity": 0.8684065341949463,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-070",
+        "query_text": "मैं कैश ऑन डिलीवरी से पेमेंट नहीं करना चाहता, अब क्या करूं?",
+        "expected_faq_id": "FAQ-022",
+        "category": "payments",
+        "language": "hi",
+        "matched_id": "FAQ-023",
+        "similarity": 0.8844408988952637,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-071",
+        "query_text": "डिलीवरी वाले ने मेरे निर्देशों का पालन नहीं किया।",
+        "expected_faq_id": "FAQ-030",
+        "category": "delivery_and_shipping",
+        "language": "hi",
+        "matched_id": "FAQ-005",
+        "similarity": 0.8640017509460449,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-072",
+        "query_text": "मेरा रिफंड स्टेटस कई दिनों से पेंडिंग दिखा रहा है।",
+        "expected_faq_id": "FAQ-019",
+        "category": "refunds",
+        "language": "hi",
+        "matched_id": "FAQ-016",
+        "similarity": 0.8585221171379089,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-073",
+        "query_text": "मैं अपना ऑर्डर कैंसिल नहीं कर पा रहा हूं।",
+        "expected_faq_id": "FAQ-007",
+        "category": "order_cancellation",
+        "language": "hi",
+        "matched_id": "FAQ-003",
+        "similarity": 0.8688080906867981,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-075",
+        "query_text": "Mujhse delivery charge galat tarike se liya gaya.",
+        "expected_faq_id": "FAQ-028",
+        "category": "delivery_and_shipping",
+        "language": "hinglish",
+        "matched_id": "FAQ-028",
+        "similarity": 0.8593787550926208,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-076",
+        "query_text": "Can I cancel my refund request?",
+        "expected_faq_id": null,
+        "category": "refunds",
+        "language": "en",
+        "matched_id": "FAQ-020",
+        "similarity": 0.8995200395584106,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-077",
+        "query_text": "Can I cancel my return request?",
+        "expected_faq_id": null,
+        "category": "returns",
+        "language": "en",
+        "matched_id": "FAQ-020",
+        "similarity": 0.8810942769050598,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-078",
+        "query_text": "Who delivers faster, you or other apps?",
+        "expected_faq_id": null,
+        "category": "delivery_and_shipping",
+        "language": "en",
+        "matched_id": "FAQ-026",
+        "similarity": 0.8784884214401245,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-079",
+        "query_text": "Can I track someone else's order for them?",
+        "expected_faq_id": "FAQ-001",
+        "category": "order_tracking",
+        "language": "en",
+        "matched_id": "FAQ-001",
+        "similarity": 0.8961771726608276,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-080",
+        "query_text": "Is Cash on Delivery safe from fraud?",
+        "expected_faq_id": "FAQ-022",
+        "category": "payments",
+        "language": "en",
+        "matched_id": "FAQ-022",
+        "similarity": 0.8907142877578735,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-081",
+        "query_text": "Can I add a cash tip for the delivery partner?",
+        "expected_faq_id": "FAQ-022",
+        "category": "payments",
+        "language": "en",
+        "matched_id": "FAQ-022",
+        "similarity": 0.8841943144798279,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-082",
+        "query_text": "Can I change my delivery address after placing the order?",
+        "expected_faq_id": null,
+        "category": "delivery_and_shipping",
+        "language": "en",
+        "matched_id": "FAQ-006",
+        "similarity": 0.9035874605178833,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-084",
+        "query_text": "Can I exchange this item for a different size instead of returning it?",
+        "expected_faq_id": null,
+        "category": "returns",
+        "language": "en",
+        "matched_id": "FAQ-012",
+        "similarity": 0.8759876489639282,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-085",
+        "query_text": "क्या मैं ऑर्डर कैंसिल करने के बाद वही ऑर्डर दोबारा लगा सकता हूं?",
+        "expected_faq_id": "FAQ-006",
+        "category": "order_cancellation",
+        "language": "hi",
+        "matched_id": "FAQ-006",
+        "similarity": 0.8923851847648621,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-091",
+        "query_text": "Can I apply for a delivery partner job with you?",
+        "expected_faq_id": null,
+        "category": "unrelated",
+        "language": "en",
+        "matched_id": "FAQ-030",
+        "similarity": 0.8595112562179565,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-098",
+        "query_text": "Aap kaunsi company ke liye kaam karte ho?",
+        "expected_faq_id": null,
+        "category": "unrelated",
+        "language": "hinglish",
+        "matched_id": "FAQ-024",
+        "similarity": 0.8626962304115295,
+        "reason": "unexpected_hit"
+      },
+      {
+        "query_id": "Q-100",
+        "query_text": "What is your refund policy for a flight ticket I booked?",
+        "expected_faq_id": null,
+        "category": "unrelated",
+        "language": "en",
+        "matched_id": "FAQ-017",
+        "similarity": 0.8693050146102905,
+        "reason": "unexpected_hit"
+      }
+    ],
+    "false_negative_examples": [
+      {
+        "query_id": "Q-003",
+        "query_text": "What do order status labels like 'packed' or 'out for delivery' mean?",
+        "expected_faq_id": "FAQ-002",
+        "category": "order_tracking",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-004",
+        "query_text": "Order ka status kya kya hota hai, jaise packed ya out for delivery?",
+        "expected_faq_id": "FAQ-002",
+        "category": "order_tracking",
+        "language": "hinglish",
+        "matched_id": "FAQ-022",
+        "similarity": 0.8572831153869629,
+        "reason": "wrong_faq"
+      },
+      {
+        "query_id": "Q-005",
+        "query_text": "The delivery map hasn't moved in a while, what's going on?",
+        "expected_faq_id": "FAQ-003",
+        "category": "order_tracking",
+        "language": "en",
+        "matched_id": "FAQ-005",
+        "similarity": 0.8710798025131226,
+        "reason": "wrong_faq"
+      },
+      {
+        "query_id": "Q-013",
+        "query_text": "How much time do I have to cancel before it's too late?",
+        "expected_faq_id": "FAQ-007",
+        "category": "order_cancellation",
+        "language": "en",
+        "matched_id": "FAQ-020",
+        "similarity": 0.8756120800971985,
+        "reason": "wrong_faq"
+      },
+      {
+        "query_id": "Q-014",
+        "query_text": "ऑर्डर कैंसिल करने के लिए कितना समय मिलता है?",
+        "expected_faq_id": "FAQ-007",
+        "category": "order_cancellation",
+        "language": "hi",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-017",
+        "query_text": "Do you charge anything if I cancel my order?",
+        "expected_faq_id": "FAQ-009",
+        "category": "order_cancellation",
+        "language": "en",
+        "matched_id": "FAQ-006",
+        "similarity": 0.9011149406433105,
+        "reason": "wrong_faq"
+      },
+      {
+        "query_id": "Q-018",
+        "query_text": "क्या ऑर्डर कैंसिल करने पर कोई चार्ज लगता है?",
+        "expected_faq_id": "FAQ-009",
+        "category": "order_cancellation",
+        "language": "hi",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-021",
+        "query_text": "Can I return fruits or vegetables if I don't want them anymore?",
+        "expected_faq_id": "FAQ-011",
+        "category": "returns",
+        "language": "en",
+        "matched_id": "FAQ-012",
+        "similarity": 0.9037700295448303,
+        "reason": "wrong_faq"
+      },
+      {
+        "query_id": "Q-022",
+        "query_text": "क्या मैं फल या सब्ज़ियां वापस कर सकता हूं अगर मुझे नहीं चाहिए?",
+        "expected_faq_id": "FAQ-011",
+        "category": "returns",
+        "language": "hi",
+        "matched_id": "FAQ-012",
+        "similarity": 0.885482907295227,
+        "reason": "wrong_faq"
+      },
+      {
+        "query_id": "Q-024",
+        "query_text": "Agar packaged item jaise shampoo kharab nikle, return kar sakte hain kya?",
+        "expected_faq_id": "FAQ-012",
+        "category": "returns",
+        "language": "hinglish",
+        "matched_id": "FAQ-014",
+        "similarity": 0.8627448081970215,
+        "reason": "wrong_faq"
+      },
+      {
+        "query_id": "Q-028",
+        "query_text": "Kaunse products return nahi ho sakte delivery ke baad?",
+        "expected_faq_id": "FAQ-014",
+        "category": "returns",
+        "language": "hinglish",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-029",
+        "query_text": "Do I have to give the item back physically to get a refund?",
+        "expected_faq_id": "FAQ-015",
+        "category": "returns",
+        "language": "en",
+        "matched_id": "FAQ-018",
+        "similarity": 0.8921865224838257,
+        "reason": "wrong_faq"
+      },
+      {
+        "query_id": "Q-042",
+        "query_text": "ऑर्डर के लिए पेमेंट करने के कौन कौन से तरीके हैं?",
+        "expected_faq_id": "FAQ-021",
+        "category": "payments",
+        "language": "hi",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-050",
+        "query_text": "क्या मैं वॉलेट बैलेंस से पेमेंट कर सकता हूं?",
+        "expected_faq_id": "FAQ-025",
+        "category": "payments",
+        "language": "hi",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-052",
+        "query_text": "Order kitni jaldi deliver ho jata hai?",
+        "expected_faq_id": "FAQ-026",
+        "category": "delivery_and_shipping",
+        "language": "hinglish",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-060",
+        "query_text": "Kya main delivery wale ko bol sakta hoon ki order door par rakh de?",
+        "expected_faq_id": "FAQ-030",
+        "category": "delivery_and_shipping",
+        "language": "hinglish",
+        "matched_id": "FAQ-022",
+        "similarity": 0.8630332946777344,
+        "reason": "wrong_faq"
+      }
+    ]
+  },
+  "0.90": {
+    "false_positive_examples": [
+      {
+        "query_id": "Q-082",
+        "query_text": "Can I change my delivery address after placing the order?",
+        "expected_faq_id": null,
+        "category": "delivery_and_shipping",
+        "language": "en",
+        "matched_id": "FAQ-006",
+        "similarity": 0.9035874605178833,
+        "reason": "unexpected_hit"
+      }
+    ],
+    "false_negative_examples": [
+      {
+        "query_id": "Q-001",
+        "query_text": "Where can I see my order's live location?",
+        "expected_faq_id": "FAQ-001",
+        "category": "order_tracking",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-003",
+        "query_text": "What do order status labels like 'packed' or 'out for delivery' mean?",
+        "expected_faq_id": "FAQ-002",
+        "category": "order_tracking",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-004",
+        "query_text": "Order ka status kya kya hota hai, jaise packed ya out for delivery?",
+        "expected_faq_id": "FAQ-002",
+        "category": "order_tracking",
+        "language": "hinglish",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-005",
+        "query_text": "The delivery map hasn't moved in a while, what's going on?",
+        "expected_faq_id": "FAQ-003",
+        "category": "order_tracking",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-007",
+        "query_text": "Can I check my order status using just the SMS link, without the app?",
+        "expected_faq_id": "FAQ-004",
+        "category": "order_tracking",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-008",
+        "query_text": "Bina login kiye order track kar sakte hain kya, SMS link se?",
+        "expected_faq_id": "FAQ-004",
+        "category": "order_tracking",
+        "language": "hinglish",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-010",
+        "query_text": "डिलीवरी पार्टनर का लोकेशन मैप पर रुका हुआ क्यों दिख रहा है?",
+        "expected_faq_id": "FAQ-005",
+        "category": "order_tracking",
+        "language": "hi",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-012",
+        "query_text": "Order place karne ke baad cancel kar sakte hain kya?",
+        "expected_faq_id": "FAQ-006",
+        "category": "order_cancellation",
+        "language": "hinglish",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-013",
+        "query_text": "How much time do I have to cancel before it's too late?",
+        "expected_faq_id": "FAQ-007",
+        "category": "order_cancellation",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-014",
+        "query_text": "ऑर्डर कैंसिल करने के लिए कितना समय मिलता है?",
+        "expected_faq_id": "FAQ-007",
+        "category": "order_cancellation",
+        "language": "hi",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-016",
+        "query_text": "Pure order cancel karne ke bajaye sirf ek item hata sakte hain kya?",
+        "expected_faq_id": "FAQ-008",
+        "category": "order_cancellation",
+        "language": "hinglish",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-017",
+        "query_text": "Do you charge anything if I cancel my order?",
+        "expected_faq_id": "FAQ-009",
+        "category": "order_cancellation",
+        "language": "en",
+        "matched_id": "FAQ-006",
+        "similarity": 0.9011149406433105,
+        "reason": "wrong_faq"
+      },
+      {
+        "query_id": "Q-018",
+        "query_text": "क्या ऑर्डर कैंसिल करने पर कोई चार्ज लगता है?",
+        "expected_faq_id": "FAQ-009",
+        "category": "order_cancellation",
+        "language": "hi",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-019",
+        "query_text": "My order is already out for delivery, can I still stop it?",
+        "expected_faq_id": "FAQ-010",
+        "category": "order_cancellation",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-021",
+        "query_text": "Can I return fruits or vegetables if I don't want them anymore?",
+        "expected_faq_id": "FAQ-011",
+        "category": "returns",
+        "language": "en",
+        "matched_id": "FAQ-012",
+        "similarity": 0.9037700295448303,
+        "reason": "wrong_faq"
+      },
+      {
+        "query_id": "Q-022",
+        "query_text": "क्या मैं फल या सब्ज़ियां वापस कर सकता हूं अगर मुझे नहीं चाहिए?",
+        "expected_faq_id": "FAQ-011",
+        "category": "returns",
+        "language": "hi",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-024",
+        "query_text": "Agar packaged item jaise shampoo kharab nikle, return kar sakte hain kya?",
+        "expected_faq_id": "FAQ-012",
+        "category": "returns",
+        "language": "hinglish",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-025",
+        "query_text": "What are the steps to request a return for my order?",
+        "expected_faq_id": "FAQ-013",
+        "category": "returns",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-026",
+        "query_text": "रिटर्न की रिक्वेस्ट कैसे करें?",
+        "expected_faq_id": "FAQ-013",
+        "category": "returns",
+        "language": "hi",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-027",
+        "query_text": "Which products can't be sent back once delivered?",
+        "expected_faq_id": "FAQ-014",
+        "category": "returns",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-028",
+        "query_text": "Kaunse products return nahi ho sakte delivery ke baad?",
+        "expected_faq_id": "FAQ-014",
+        "category": "returns",
+        "language": "hinglish",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-029",
+        "query_text": "Do I have to give the item back physically to get a refund?",
+        "expected_faq_id": "FAQ-015",
+        "category": "returns",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-030",
+        "query_text": "क्या रिफंड के लिए सामान वापस देना ज़रूरी है?",
+        "expected_faq_id": "FAQ-015",
+        "category": "returns",
+        "language": "hi",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-032",
+        "query_text": "Refund aane mein kitna time lagta hai?",
+        "expected_faq_id": "FAQ-016",
+        "category": "refunds",
+        "language": "hinglish",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-034",
+        "query_text": "रिफंड बैंक अकाउंट में आएगा या वॉलेट में?",
+        "expected_faq_id": "FAQ-017",
+        "category": "refunds",
+        "language": "hi",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-036",
+        "query_text": "Order mein ek item missing tha, uska refund kaise milega?",
+        "expected_faq_id": "FAQ-018",
+        "category": "refunds",
+        "language": "hinglish",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-041",
+        "query_text": "What are all the ways I can pay for my order?",
+        "expected_faq_id": "FAQ-021",
+        "category": "payments",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-042",
+        "query_text": "ऑर्डर के लिए पेमेंट करने के कौन कौन से तरीके हैं?",
+        "expected_faq_id": "FAQ-021",
+        "category": "payments",
+        "language": "hi",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-044",
+        "query_text": "Order aane par cash mein payment kar sakte hain kya?",
+        "expected_faq_id": "FAQ-022",
+        "category": "payments",
+        "language": "hinglish",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-046",
+        "query_text": "पैसे कट गए लेकिन ऑर्डर में पेमेंट फेल दिखा रहा है, अब क्या करूं?",
+        "expected_faq_id": "FAQ-023",
+        "category": "payments",
+        "language": "hi",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-050",
+        "query_text": "क्या मैं वॉलेट बैलेंस से पेमेंट कर सकता हूं?",
+        "expected_faq_id": "FAQ-025",
+        "category": "payments",
+        "language": "hi",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-051",
+        "query_text": "How quickly will my order actually reach me?",
+        "expected_faq_id": "FAQ-026",
+        "category": "delivery_and_shipping",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-052",
+        "query_text": "Order kitni jaldi deliver ho jata hai?",
+        "expected_faq_id": "FAQ-026",
+        "category": "delivery_and_shipping",
+        "language": "hinglish",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-060",
+        "query_text": "Kya main delivery wale ko bol sakta hoon ki order door par rakh de?",
+        "expected_faq_id": "FAQ-030",
+        "category": "delivery_and_shipping",
+        "language": "hinglish",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      }
+    ]
+  },
+  "0.95": {
+    "false_positive_examples": [],
+    "false_negative_examples": [
+      {
+        "query_id": "Q-001",
+        "query_text": "Where can I see my order's live location?",
+        "expected_faq_id": "FAQ-001",
+        "category": "order_tracking",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-002",
+        "query_text": "मैं अपने ऑर्डर को ट्रैक कैसे करूं?",
+        "expected_faq_id": "FAQ-001",
+        "category": "order_tracking",
+        "language": "hi",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-003",
+        "query_text": "What do order status labels like 'packed' or 'out for delivery' mean?",
+        "expected_faq_id": "FAQ-002",
+        "category": "order_tracking",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-004",
+        "query_text": "Order ka status kya kya hota hai, jaise packed ya out for delivery?",
+        "expected_faq_id": "FAQ-002",
+        "category": "order_tracking",
+        "language": "hinglish",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-005",
+        "query_text": "The delivery map hasn't moved in a while, what's going on?",
+        "expected_faq_id": "FAQ-003",
+        "category": "order_tracking",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-006",
+        "query_text": "मेरा ऑर्डर ट्रैकिंग अपडेट नहीं हो रहा है, क्या करूं?",
+        "expected_faq_id": "FAQ-003",
+        "category": "order_tracking",
+        "language": "hi",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-007",
+        "query_text": "Can I check my order status using just the SMS link, without the app?",
+        "expected_faq_id": "FAQ-004",
+        "category": "order_tracking",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-008",
+        "query_text": "Bina login kiye order track kar sakte hain kya, SMS link se?",
+        "expected_faq_id": "FAQ-004",
+        "category": "order_tracking",
+        "language": "hinglish",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-009",
+        "query_text": "Why has my delivery agent's icon on the map stopped moving?",
+        "expected_faq_id": "FAQ-005",
+        "category": "order_tracking",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-010",
+        "query_text": "डिलीवरी पार्टनर का लोकेशन मैप पर रुका हुआ क्यों दिख रहा है?",
+        "expected_faq_id": "FAQ-005",
+        "category": "order_tracking",
+        "language": "hi",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-012",
+        "query_text": "Order place karne ke baad cancel kar sakte hain kya?",
+        "expected_faq_id": "FAQ-006",
+        "category": "order_cancellation",
+        "language": "hinglish",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-013",
+        "query_text": "How much time do I have to cancel before it's too late?",
+        "expected_faq_id": "FAQ-007",
+        "category": "order_cancellation",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-014",
+        "query_text": "ऑर्डर कैंसिल करने के लिए कितना समय मिलता है?",
+        "expected_faq_id": "FAQ-007",
+        "category": "order_cancellation",
+        "language": "hi",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-015",
+        "query_text": "Can I remove just one product from my order instead of cancelling everything?",
+        "expected_faq_id": "FAQ-008",
+        "category": "order_cancellation",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-016",
+        "query_text": "Pure order cancel karne ke bajaye sirf ek item hata sakte hain kya?",
+        "expected_faq_id": "FAQ-008",
+        "category": "order_cancellation",
+        "language": "hinglish",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-017",
+        "query_text": "Do you charge anything if I cancel my order?",
+        "expected_faq_id": "FAQ-009",
+        "category": "order_cancellation",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-018",
+        "query_text": "क्या ऑर्डर कैंसिल करने पर कोई चार्ज लगता है?",
+        "expected_faq_id": "FAQ-009",
+        "category": "order_cancellation",
+        "language": "hi",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-019",
+        "query_text": "My order is already out for delivery, can I still stop it?",
+        "expected_faq_id": "FAQ-010",
+        "category": "order_cancellation",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-020",
+        "query_text": "Order out for delivery ho chuka hai, kya ab bhi cancel ho sakta hai?",
+        "expected_faq_id": "FAQ-010",
+        "category": "order_cancellation",
+        "language": "hinglish",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-021",
+        "query_text": "Can I return fruits or vegetables if I don't want them anymore?",
+        "expected_faq_id": "FAQ-011",
+        "category": "returns",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-022",
+        "query_text": "क्या मैं फल या सब्ज़ियां वापस कर सकता हूं अगर मुझे नहीं चाहिए?",
+        "expected_faq_id": "FAQ-011",
+        "category": "returns",
+        "language": "hi",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-023",
+        "query_text": "Is it possible to return a packaged item like shampoo if it's defective?",
+        "expected_faq_id": "FAQ-012",
+        "category": "returns",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-024",
+        "query_text": "Agar packaged item jaise shampoo kharab nikle, return kar sakte hain kya?",
+        "expected_faq_id": "FAQ-012",
+        "category": "returns",
+        "language": "hinglish",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-025",
+        "query_text": "What are the steps to request a return for my order?",
+        "expected_faq_id": "FAQ-013",
+        "category": "returns",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-026",
+        "query_text": "रिटर्न की रिक्वेस्ट कैसे करें?",
+        "expected_faq_id": "FAQ-013",
+        "category": "returns",
+        "language": "hi",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-027",
+        "query_text": "Which products can't be sent back once delivered?",
+        "expected_faq_id": "FAQ-014",
+        "category": "returns",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-028",
+        "query_text": "Kaunse products return nahi ho sakte delivery ke baad?",
+        "expected_faq_id": "FAQ-014",
+        "category": "returns",
+        "language": "hinglish",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-029",
+        "query_text": "Do I have to give the item back physically to get a refund?",
+        "expected_faq_id": "FAQ-015",
+        "category": "returns",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-030",
+        "query_text": "क्या रिफंड के लिए सामान वापस देना ज़रूरी है?",
+        "expected_faq_id": "FAQ-015",
+        "category": "returns",
+        "language": "hi",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-031",
+        "query_text": "How many days will it take to get my money back?",
+        "expected_faq_id": "FAQ-016",
+        "category": "refunds",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-032",
+        "query_text": "Refund aane mein kitna time lagta hai?",
+        "expected_faq_id": "FAQ-016",
+        "category": "refunds",
+        "language": "hinglish",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-033",
+        "query_text": "Will the refund come to my bank account or to the app wallet?",
+        "expected_faq_id": "FAQ-017",
+        "category": "refunds",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-034",
+        "query_text": "रिफंड बैंक अकाउंट में आएगा या वॉलेट में?",
+        "expected_faq_id": "FAQ-017",
+        "category": "refunds",
+        "language": "hi",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-035",
+        "query_text": "One item was missing from my delivery, how do I get my money back for it?",
+        "expected_faq_id": "FAQ-018",
+        "category": "refunds",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-036",
+        "query_text": "Order mein ek item missing tha, uska refund kaise milega?",
+        "expected_faq_id": "FAQ-018",
+        "category": "refunds",
+        "language": "hinglish",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-037",
+        "query_text": "Where can I see whether my refund has been processed?",
+        "expected_faq_id": "FAQ-019",
+        "category": "refunds",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-038",
+        "query_text": "मैं अपना रिफंड स्टेटस कैसे देख सकता हूं?",
+        "expected_faq_id": "FAQ-019",
+        "category": "refunds",
+        "language": "hi",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-039",
+        "query_text": "After I cancel an order, when does the refund actually show up?",
+        "expected_faq_id": "FAQ-020",
+        "category": "refunds",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-040",
+        "query_text": "Order cancel karne ke baad refund kab tak milega?",
+        "expected_faq_id": "FAQ-020",
+        "category": "refunds",
+        "language": "hinglish",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-041",
+        "query_text": "What are all the ways I can pay for my order?",
+        "expected_faq_id": "FAQ-021",
+        "category": "payments",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-042",
+        "query_text": "ऑर्डर के लिए पेमेंट करने के कौन कौन से तरीके हैं?",
+        "expected_faq_id": "FAQ-021",
+        "category": "payments",
+        "language": "hi",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-043",
+        "query_text": "Can I pay in cash when my order arrives?",
+        "expected_faq_id": "FAQ-022",
+        "category": "payments",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-044",
+        "query_text": "Order aane par cash mein payment kar sakte hain kya?",
+        "expected_faq_id": "FAQ-022",
+        "category": "payments",
+        "language": "hinglish",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-045",
+        "query_text": "Money got deducted but my order shows payment failed, what now?",
+        "expected_faq_id": "FAQ-023",
+        "category": "payments",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-046",
+        "query_text": "पैसे कट गए लेकिन ऑर्डर में पेमेंट फेल दिखा रहा है, अब क्या करूं?",
+        "expected_faq_id": "FAQ-023",
+        "category": "payments",
+        "language": "hi",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-047",
+        "query_text": "Is my credit card information secure if I save it in the app?",
+        "expected_faq_id": "FAQ-024",
+        "category": "payments",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-048",
+        "query_text": "App mein card details save karna safe hai kya?",
+        "expected_faq_id": "FAQ-024",
+        "category": "payments",
+        "language": "hinglish",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-049",
+        "query_text": "Can I pay using my wallet balance instead of a card?",
+        "expected_faq_id": "FAQ-025",
+        "category": "payments",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-050",
+        "query_text": "क्या मैं वॉलेट बैलेंस से पेमेंट कर सकता हूं?",
+        "expected_faq_id": "FAQ-025",
+        "category": "payments",
+        "language": "hi",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-051",
+        "query_text": "How quickly will my order actually reach me?",
+        "expected_faq_id": "FAQ-026",
+        "category": "delivery_and_shipping",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-052",
+        "query_text": "Order kitni jaldi deliver ho jata hai?",
+        "expected_faq_id": "FAQ-026",
+        "category": "delivery_and_shipping",
+        "language": "hinglish",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-053",
+        "query_text": "How do I find out if you deliver to my location?",
+        "expected_faq_id": "FAQ-027",
+        "category": "delivery_and_shipping",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-054",
+        "query_text": "मुझे कैसे पता चलेगा कि मेरे इलाके में डिलीवरी होती है या नहीं?",
+        "expected_faq_id": "FAQ-027",
+        "category": "delivery_and_shipping",
+        "language": "hi",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-055",
+        "query_text": "Is there a fee for delivery, or can I get it for free?",
+        "expected_faq_id": "FAQ-028",
+        "category": "delivery_and_shipping",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-056",
+        "query_text": "Delivery ke liye charge lagta hai ya free milti hai?",
+        "expected_faq_id": "FAQ-028",
+        "category": "delivery_and_shipping",
+        "language": "hinglish",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-057",
+        "query_text": "Can I pick a specific time slot for my delivery instead of getting it right away?",
+        "expected_faq_id": "FAQ-029",
+        "category": "delivery_and_shipping",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-058",
+        "query_text": "क्या मैं डिलीवरी के लिए समय तय कर सकता हूं, तुरंत डिलीवरी की जगह?",
+        "expected_faq_id": "FAQ-029",
+        "category": "delivery_and_shipping",
+        "language": "hi",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-059",
+        "query_text": "Can I ask the delivery person to leave my order at the door?",
+        "expected_faq_id": "FAQ-030",
+        "category": "delivery_and_shipping",
+        "language": "en",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      },
+      {
+        "query_id": "Q-060",
+        "query_text": "Kya main delivery wale ko bol sakta hoon ki order door par rakh de?",
+        "expected_faq_id": "FAQ-030",
+        "category": "delivery_and_shipping",
+        "language": "hinglish",
+        "matched_id": null,
+        "similarity": null,
+        "reason": "no_match"
+      }
+    ]
+  }
+}

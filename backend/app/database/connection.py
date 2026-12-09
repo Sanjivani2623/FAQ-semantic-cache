@@ -25,7 +25,7 @@ from app.core.config import settings
 
 _BACKEND_DIR = Path(__file__).resolve().parents[2]
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 _SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS request_log (
@@ -53,6 +53,51 @@ CREATE TABLE IF NOT EXISTS request_log (
 );
 CREATE INDEX IF NOT EXISTS idx_request_log_created_at
     ON request_log(created_at);
+
+-- Day 3 Task 2: one row per evaluation benchmark run. Never written to by
+-- /chat (that's request_log's job) - only by app/database/eval_log.py,
+-- called from POST /api/v1/evaluate.
+CREATE TABLE IF NOT EXISTS eval_run (
+    id                 INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at         REAL    NOT NULL,
+    embedding_model    TEXT    NOT NULL,
+    dataset_size       INTEGER NOT NULL,
+    total_positives    INTEGER NOT NULL,
+    total_negatives    INTEGER NOT NULL,
+    repetitions        INTEGER NOT NULL,
+    top_k              INTEGER NOT NULL,
+    platform           TEXT    NOT NULL,
+    processor          TEXT    NOT NULL,
+    cpu_count          INTEGER,
+    avg_embed_ms       REAL    NOT NULL,
+    p95_embed_ms       REAL    NOT NULL,
+    avg_query_ms       REAL    NOT NULL,
+    p95_query_ms       REAL    NOT NULL,
+    avg_total_ms       REAL    NOT NULL,
+    p95_total_ms       REAL    NOT NULL,
+    latency_samples    INTEGER NOT NULL
+);
+
+-- One row per threshold tested within one eval_run. Latency is NOT
+-- repeated here (it is threshold-independent - see evaluation/benchmark.py's
+-- module docstring); it lives once on the parent eval_run row.
+CREATE TABLE IF NOT EXISTS eval_result (
+    id                            INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id                        INTEGER NOT NULL REFERENCES eval_run(id),
+    threshold                     REAL    NOT NULL,
+    true_positives                INTEGER NOT NULL,
+    false_positives                INTEGER NOT NULL,
+    false_negatives                INTEGER NOT NULL,
+    true_negatives                INTEGER NOT NULL,
+    wrong_match_hits               INTEGER NOT NULL,
+    precision                      REAL,
+    recall                         REAL,
+    hit_rate                       REAL    NOT NULL,
+    false_positive_examples_json  TEXT    NOT NULL,
+    false_negative_examples_json  TEXT    NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_eval_result_run_id
+    ON eval_result(run_id);
 """
 
 _init_lock = threading.Lock()
