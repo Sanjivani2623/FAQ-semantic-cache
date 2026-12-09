@@ -1,0 +1,524 @@
+[
+  {
+    "query_id": "Q-001",
+    "query_text": "Where can I see my order's live location?",
+    "language": "en",
+    "expected_faq_id": "FAQ-001",
+    "expected_match": "positive",
+    "direct": {
+      "latency_ms": 2072.874400000728,
+      "error": null,
+      "answer": "You can view your order's live location in the app by going to your active order screen or tapping the \"Track Order\" button. The live map updates in real-time once our delivery partner picks up your items.",
+      "prompt_tokens": 132,
+      "completion_tokens": 45
+    },
+    "cache_assisted": {
+      "lookup_latency_ms": 225.29580000082206,
+      "is_hit": true,
+      "matched_id": "FAQ-001",
+      "negation_blocked": false,
+      "margin_blocked": false,
+      "total_latency_ms": 225.29580000082206,
+      "answer": "Go to the \"Orders\" tab and tap your active order to see a live map with your delivery partner's location, name, and estimated arrival time. You'll also get SMS and push notifications as your order moves from packed to out for delivery to delivered."
+    }
+  },
+  {
+    "query_id": "Q-002",
+    "query_text": "मैं अपने ऑर्डर को ट्रैक कैसे करूं?",
+    "language": "hi",
+    "expected_faq_id": "FAQ-001",
+    "expected_match": "positive",
+    "direct": {
+      "latency_ms": 1255.9612000004563,
+      "error": null,
+      "answer": "आप ऐप के 'ऑर्डर' (Orders) सेक्शन में जाकर अपने ऑर्डर की लाइव ट्रैकिंग देख सकते हैं। वहां आपको आपके ऑर्डर की वर्तमान स्थिति की जानकारी मिल जाएगी। यदि आपको कोई अन्य विशिष्ट सहायता चाहिए, तो कृपया अपनी ऑर्डर आईडी साझा करें।",
+      "prompt_tokens": 129,
+      "completion_tokens": 51
+    },
+    "cache_assisted": {
+      "lookup_latency_ms": 38.83959999984654,
+      "is_hit": true,
+      "matched_id": "FAQ-001",
+      "negation_blocked": false,
+      "margin_blocked": false,
+      "total_latency_ms": 38.83959999984654,
+      "answer": "Go to the \"Orders\" tab and tap your active order to see a live map with your delivery partner's location, name, and estimated arrival time. You'll also get SMS and push notifications as your order moves from packed to out for delivery to delivered."
+    }
+  },
+  {
+    "query_id": "Q-011",
+    "query_text": "Is it possible to cancel my order right after I place it?",
+    "language": "en",
+    "expected_faq_id": "FAQ-006",
+    "expected_match": "positive",
+    "direct": {
+      "latency_ms": 909.2500999995536,
+      "error": null,
+      "answer": "Yes, you can cancel your order directly through the app right after placing it, provided it has not yet been dispatched for delivery. Once the packing or shipping process begins, the cancellation option may no longer be available. You can check the current status of your order in the app to see if cancellation is still possible.",
+      "prompt_tokens": 134,
+      "completion_tokens": 63
+    },
+    "cache_assisted": {
+      "lookup_latency_ms": 36.93740000016987,
+      "is_hit": true,
+      "matched_id": "FAQ-006",
+      "negation_blocked": false,
+      "margin_blocked": false,
+      "total_latency_ms": 36.93740000016987,
+      "answer": "You can cancel for free within the first 60-90 seconds of placing your order, before our store team starts packing it. Once packing begins, the cancel option disappears, since your items are already being prepared for immediate delivery."
+    }
+  },
+  {
+    "query_id": "Q-025",
+    "query_text": "What are the steps to request a return for my order?",
+    "language": "en",
+    "expected_faq_id": "FAQ-013",
+    "expected_match": "positive",
+    "direct": {
+      "latency_ms": 853.045400001065,
+      "error": null,
+      "answer": "To request a return, go to your order history in the app and select the item you wish to return. Choose the reason for your return and follow the on-screen prompts to schedule a pickup or drop-off. Please ensure the item meets our return policy guidelines before submitting your request.",
+      "prompt_tokens": 133,
+      "completion_tokens": 58
+    },
+    "cache_assisted": {
+      "lookup_latency_ms": 45.41799999969953,
+      "is_hit": false,
+      "matched_id": null,
+      "negation_blocked": false,
+      "margin_blocked": true,
+      "total_latency_ms": 1902.395199998864,
+      "llm_latency_ms": 1856.9771999991644,
+      "answer": "To request a return, go to your order history in the app and select the item you wish to return. Choose a reason for the return and submit your request according to our standard return policy. If you need further assistance with your specific order, please contact customer support.",
+      "used_near_miss_context": false,
+      "near_miss_id": null,
+      "error": null
+    }
+  },
+  {
+    "query_id": "Q-031",
+    "query_text": "How many days will it take to get my money back?",
+    "language": "en",
+    "expected_faq_id": "FAQ-016",
+    "expected_match": "positive",
+    "direct": {
+      "latency_ms": 599.1971000003105,
+      "error": null,
+      "answer": "Refunds typically take 3 to 7 business days to reflect in your original payment method after the return or cancellation is processed. The exact timeline depends on your bank or card issuer.",
+      "prompt_tokens": 133,
+      "completion_tokens": 37
+    },
+    "cache_assisted": {
+      "lookup_latency_ms": 33.26290000040899,
+      "is_hit": true,
+      "matched_id": "FAQ-016",
+      "negation_blocked": false,
+      "margin_blocked": false,
+      "total_latency_ms": 33.26290000040899,
+      "answer": "For prepaid orders, refunds are processed instantly to your wallet, or within 5-7 business days to your original payment method (card/UPI/bank account), depending on your bank. Wallet refunds are usually available immediately for your next order."
+    }
+  },
+  {
+    "query_id": "Q-041",
+    "query_text": "What are all the ways I can pay for my order?",
+    "language": "en",
+    "expected_faq_id": "FAQ-021",
+    "expected_match": "positive",
+    "direct": {
+      "latency_ms": 7762.595500000316,
+      "error": null,
+      "answer": "We accept various payment methods, including major credit and debit cards, digital wallets, and net banking. The available payment options for your specific order will be displayed at checkout. Please check the app during checkout for the complete list of supported payment providers in your region.",
+      "prompt_tokens": 133,
+      "completion_tokens": 52
+    },
+    "cache_assisted": {
+      "lookup_latency_ms": 33.099500000389526,
+      "is_hit": false,
+      "matched_id": null,
+      "negation_blocked": false,
+      "margin_blocked": true,
+      "total_latency_ms": 543.4425000003102,
+      "llm_latency_ms": 510.3429999999207,
+      "answer": "We accept major credit and debit cards, mobile wallets, and cash on delivery depending on your location. You can view all available payment methods at checkout before placing your order.",
+      "used_near_miss_context": false,
+      "near_miss_id": null,
+      "error": null
+    }
+  },
+  {
+    "query_id": "Q-055",
+    "query_text": "Is there a fee for delivery, or can I get it for free?",
+    "language": "en",
+    "expected_faq_id": "FAQ-028",
+    "expected_match": "positive",
+    "direct": {
+      "latency_ms": 841.9885000002978,
+      "error": null,
+      "answer": "Delivery fees depend on your order total, your location, and your membership status if you have one. You can view any applicable delivery fees at checkout before you finalize your payment.",
+      "prompt_tokens": 136,
+      "completion_tokens": 35
+    },
+    "cache_assisted": {
+      "lookup_latency_ms": 33.48750000077416,
+      "is_hit": true,
+      "matched_id": "FAQ-028",
+      "negation_blocked": false,
+      "margin_blocked": false,
+      "total_latency_ms": 33.48750000077416,
+      "answer": "A small delivery fee applies on orders below the free-delivery threshold shown at checkout. Orders above that amount qualify for free delivery automatically - the exact threshold is shown on the cart page before you pay."
+    }
+  },
+  {
+    "query_id": "Q-012",
+    "query_text": "Order place karne ke baad cancel kar sakte hain kya?",
+    "language": "hinglish",
+    "expected_faq_id": "FAQ-006",
+    "expected_match": "positive",
+    "direct": {
+      "latency_ms": 6771.650900000168,
+      "error": null,
+      "answer": "Haan, aap order dispatch hone se pehle app ke through cancel kar sakte hain. Agar order already dispatch ho chuka hai, toh aap delivery ke waqt ise reject kar sakte hain.",
+      "prompt_tokens": 132,
+      "completion_tokens": 38
+    },
+    "cache_assisted": {
+      "lookup_latency_ms": 32.34650000013062,
+      "is_hit": true,
+      "matched_id": "FAQ-006",
+      "negation_blocked": false,
+      "margin_blocked": false,
+      "total_latency_ms": 32.34650000013062,
+      "answer": "You can cancel for free within the first 60-90 seconds of placing your order, before our store team starts packing it. Once packing begins, the cancel option disappears, since your items are already being prepared for immediate delivery."
+    }
+  },
+  {
+    "query_id": "Q-024",
+    "query_text": "Agar packaged item jaise shampoo kharab nikle, return kar sakte hain kya?",
+    "language": "hinglish",
+    "expected_faq_id": "FAQ-012",
+    "expected_match": "positive",
+    "direct": {
+      "latency_ms": 869.2682999990211,
+      "error": null,
+      "answer": "Haan, aap packaged items jaise shampoo ko return kar sakte hain agar woh kharab ya damaged nikle. Iske liye aapko app ke 'Orders' section mein jaakar return request raise karni hogi.",
+      "prompt_tokens": 138,
+      "completion_tokens": 43
+    },
+    "cache_assisted": {
+      "lookup_latency_ms": 35.29299999900104,
+      "is_hit": false,
+      "matched_id": null,
+      "negation_blocked": false,
+      "margin_blocked": false,
+      "total_latency_ms": 8475.457299999107,
+      "llm_latency_ms": 8440.164300000106,
+      "answer": "Haan, agar packaged item jaise shampoo kharab ya damaged nikalta hai, toh aap use return kar sakte hain. Halanki, aam taur par khule ya use kiye hue packaged items return nahi hote, lekin kharab ya expired hone par return policy lagu hoti hai.",
+      "used_near_miss_context": true,
+      "near_miss_id": "FAQ-014",
+      "error": null
+    },
+    "near_miss_subtest": {
+      "with_context_answer": "Haan, agar packaged item jaise shampoo kharab ya damaged nikalta hai, toh aap use return kar sakte hain. Halanki, aam taur par khule ya use kiye hue packaged items return nahi hote, lekin kharab ya expired hone par return policy lagu hoti hai.",
+      "without_context_answer": "Haan, agar packaged item jaise shampoo kharab ya damaged nikalta hai, toh aap use delivery ke baad tayyar time-frame ke andar return ya exchange kar sakte hain. Iske liye app ke 'My Orders' section mein jaakar return request raise karni hogi.",
+      "near_miss_id": "FAQ-014"
+    }
+  },
+  {
+    "query_id": "Q-003",
+    "query_text": "What do order status labels like 'packed' or 'out for delivery' mean?",
+    "language": "en",
+    "expected_faq_id": "FAQ-002",
+    "expected_match": "positive",
+    "direct": {
+      "latency_ms": 1106.8582000007154,
+      "error": null,
+      "answer": "\"Packed\" means your items have been gathered and boxed by our team, and are waiting for a delivery partner to pick them up. \"Out for delivery\" means the order is currently on its way to your specified delivery address with our courier.",
+      "prompt_tokens": 138,
+      "completion_tokens": 49
+    },
+    "cache_assisted": {
+      "lookup_latency_ms": 39.54090000115684,
+      "is_hit": false,
+      "matched_id": null,
+      "negation_blocked": false,
+      "margin_blocked": false,
+      "total_latency_ms": 487.8751000014745,
+      "llm_latency_ms": 448.33420000031765,
+      "answer": "Your order moves through four stages: Order Confirmed, Packed, Out for Delivery, and Delivered. You can check your current order status anytime in the Orders tab within the app.",
+      "used_near_miss_context": true,
+      "near_miss_id": "FAQ-002",
+      "error": null
+    },
+    "near_miss_subtest": {
+      "with_context_answer": "Your order moves through four stages: Order Confirmed, Packed, Out for Delivery, and Delivered. You can check your current order status anytime in the Orders tab within the app.",
+      "without_context_answer": "\"Packed\" means your items have been gathered and boxed by our team, and are waiting for a delivery partner to pick them up. \"Out for delivery\" means your order is currently with the delivery rider and is on its way to your specified address.",
+      "near_miss_id": "FAQ-002"
+    }
+  },
+  {
+    "query_id": "Q-061",
+    "query_text": "I cannot cancel my order.",
+    "language": "en",
+    "expected_faq_id": "FAQ-006",
+    "expected_match": "negative",
+    "direct": {
+      "latency_ms": 4533.3958999999595,
+      "error": null,
+      "answer": "You can cancel your order directly from the app by going to your active orders and selecting the cancel option, provided the order has not yet been dispatched for delivery. If the cancel button is no longer available, it means the packing or shipping process has already begun. For further assistance with this order, please provide your order details or contact our support team.",
+      "prompt_tokens": 127,
+      "completion_tokens": 70
+    },
+    "cache_assisted": {
+      "lookup_latency_ms": 33.64850000070874,
+      "is_hit": false,
+      "matched_id": null,
+      "negation_blocked": true,
+      "margin_blocked": false,
+      "total_latency_ms": 1041.3981999990938,
+      "llm_latency_ms": 1007.749699998385,
+      "answer": "You can usually cancel your order directly from the app by going to your order history and selecting the cancel option. However, if the order has already been packed or dispatched for delivery, the cancellation option will no longer be available. Please check your order status in the app for the most up-to-date information.",
+      "used_near_miss_context": false,
+      "near_miss_id": null,
+      "error": null
+    }
+  },
+  {
+    "query_id": "Q-068",
+    "query_text": "I can't return this product, the app won't let me.",
+    "language": "en",
+    "expected_faq_id": "FAQ-012",
+    "expected_match": "negative",
+    "direct": {
+      "latency_ms": 954.484699999739,
+      "error": null,
+      "answer": "I'm sorry to hear you're having trouble with your return. Please check our return policy to ensure the item is eligible and within the allowed return window. If the issue persists, please reach out with your order details so we can assist you further.",
+      "prompt_tokens": 137,
+      "completion_tokens": 52
+    },
+    "cache_assisted": {
+      "lookup_latency_ms": 38.17889999845647,
+      "is_hit": false,
+      "matched_id": null,
+      "negation_blocked": false,
+      "margin_blocked": false,
+      "total_latency_ms": 4271.197399999437,
+      "llm_latency_ms": 4233.018500000981,
+      "answer": "If you are experiencing issues processing a return through the app, please ensure you are submitting it within our eligible return window. You can also reach out to our customer support team directly through the app's help section for assistance with your return.",
+      "used_near_miss_context": true,
+      "near_miss_id": "FAQ-018",
+      "error": null
+    },
+    "near_miss_subtest": {
+      "with_context_answer": "If you are experiencing issues processing a return through the app, please ensure you are submitting it within our eligible return window. You can also reach out to our customer support team directly through the app's help section for assistance with your return.",
+      "without_context_answer": "I'm sorry you're having trouble with your return. Please check our return policy to ensure the item is eligible and within the return window. If it qualifies, please reach out with your order details so we can assist you further.",
+      "near_miss_id": "FAQ-018",
+      "without_context_error": null
+    }
+  },
+  {
+    "query_id": "Q-079",
+    "query_text": "Can I track someone else's order for them?",
+    "language": "en",
+    "expected_faq_id": "FAQ-001",
+    "expected_match": "negative",
+    "direct": {
+      "latency_ms": 2041.6564999995899,
+      "error": null,
+      "answer": "Yes, you can track someone else's order if you have their order ID and the associated phone number or delivery address. Simply enter these details into the tracking section of the app to view the current status. For privacy and security reasons, certain account details may remain restricted.",
+      "prompt_tokens": 132,
+      "completion_tokens": 55
+    },
+    "cache_assisted": {
+      "lookup_latency_ms": 30.878399998982786,
+      "is_hit": true,
+      "matched_id": "FAQ-001",
+      "negation_blocked": false,
+      "margin_blocked": false,
+      "total_latency_ms": 30.878399998982786,
+      "answer": "Go to the \"Orders\" tab and tap your active order to see a live map with your delivery partner's location, name, and estimated arrival time. You'll also get SMS and push notifications as your order moves from packed to out for delivery to delivered."
+    }
+  },
+  {
+    "query_id": "Q-076",
+    "query_text": "Can I cancel my refund request?",
+    "language": "en",
+    "expected_faq_id": null,
+    "expected_match": "negative",
+    "direct": {
+      "latency_ms": 2070.6107999994856,
+      "error": null,
+      "answer": "Once a refund request has been submitted, it cannot be canceled directly through the app as it enters our automated processing queue. However, if your request is denied or if you wish to keep the item, you can simply place a new order. For further assistance regarding your specific request, please contact our support team.",
+      "prompt_tokens": 128,
+      "completion_tokens": 62
+    },
+    "cache_assisted": {
+      "lookup_latency_ms": 30.55339999991702,
+      "is_hit": true,
+      "matched_id": "FAQ-020",
+      "negation_blocked": false,
+      "margin_blocked": false,
+      "total_latency_ms": 30.55339999991702,
+      "answer": "For orders cancelled within the free cancellation window, the full amount is refunded instantly to your wallet, or within 2-3 business days to your original payment method if you paid by card or UPI."
+    }
+  },
+  {
+    "query_id": "Q-082",
+    "query_text": "Can I change my delivery address after placing the order?",
+    "language": "en",
+    "expected_faq_id": null,
+    "expected_match": "negative",
+    "direct": {
+      "latency_ms": 938.8550999992731,
+      "error": null,
+      "answer": "Once an order has been placed, we are unable to change the delivery address. You may cancel the order if it hasn't been dispatched yet and place a new order with the correct address.",
+      "prompt_tokens": 132,
+      "completion_tokens": 39
+    },
+    "cache_assisted": {
+      "lookup_latency_ms": 31.207199999698787,
+      "is_hit": true,
+      "matched_id": "FAQ-006",
+      "negation_blocked": false,
+      "margin_blocked": false,
+      "total_latency_ms": 31.207199999698787,
+      "answer": "You can cancel for free within the first 60-90 seconds of placing your order, before our store team starts packing it. Once packing begins, the cancel option disappears, since your items are already being prepared for immediate delivery."
+    }
+  },
+  {
+    "query_id": "Q-078",
+    "query_text": "Who delivers faster, you or other apps?",
+    "language": "en",
+    "expected_faq_id": null,
+    "expected_match": "negative",
+    "direct": {
+      "latency_ms": 6537.346600000092,
+      "error": null,
+      "answer": "I cannot comment on or compare our delivery speeds with other apps. We strive to deliver your orders as quickly as possible through our rapid delivery network.",
+      "prompt_tokens": 130,
+      "completion_tokens": 29
+    },
+    "cache_assisted": {
+      "lookup_latency_ms": 31.504900000072666,
+      "is_hit": true,
+      "matched_id": "FAQ-026",
+      "negation_blocked": false,
+      "margin_blocked": false,
+      "total_latency_ms": 31.504900000072666,
+      "answer": "Most orders are delivered within 10-20 minutes from our nearest local store, depending on your location, order size, and current demand. You'll always see a live estimated delivery time before you place your order."
+    }
+  },
+  {
+    "query_id": "Q-086",
+    "query_text": "What's the weather like today?",
+    "language": "en",
+    "expected_faq_id": null,
+    "expected_match": "negative",
+    "direct": {
+      "latency_ms": 10115.35940000067,
+      "error": null,
+      "answer": "I can only assist with customer support inquiries related to your orders, payments, deliveries, and returns. I do not have access to weather information.",
+      "prompt_tokens": 129,
+      "completion_tokens": 29
+    },
+    "cache_assisted": {
+      "lookup_latency_ms": 30.491899999105954,
+      "is_hit": false,
+      "matched_id": null,
+      "negation_blocked": false,
+      "margin_blocked": false,
+      "total_latency_ms": 2753.139699998428,
+      "llm_latency_ms": 2534.152299998823,
+      "answer": "I am unable to provide weather information, as I can only assist with orders, tracking, cancellations, returns, refunds, payments, and delivery.",
+      "used_near_miss_context": false,
+      "near_miss_id": null,
+      "error": null
+    }
+  },
+  {
+    "query_id": "Q-089",
+    "query_text": "What is the capital of France?",
+    "language": "en",
+    "expected_faq_id": null,
+    "expected_match": "negative",
+    "direct": {
+      "latency_ms": 878.2547999999224,
+      "error": null,
+      "answer": "I can only assist with questions related to orders, tracking, cancellations, returns, refunds, payments, and deliveries. I do not have information to answer general knowledge questions outside of customer support for the app.",
+      "prompt_tokens": 128,
+      "completion_tokens": 41
+    },
+    "cache_assisted": {
+      "lookup_latency_ms": 31.507300000157556,
+      "is_hit": false,
+      "matched_id": null,
+      "negation_blocked": false,
+      "margin_blocked": false,
+      "total_latency_ms": 4576.52810000036,
+      "llm_latency_ms": 4544.332600000416,
+      "answer": "I can only assist with customer support inquiries related to orders, tracking, cancellations, returns, refunds, payments, and deliveries. For other questions, I am unable to help.",
+      "used_near_miss_context": false,
+      "near_miss_id": null,
+      "error": null
+    }
+  },
+  {
+    "query_id": "Q-096",
+    "query_text": "आज मौसम कैसा है?",
+    "language": "hi",
+    "expected_faq_id": null,
+    "expected_match": "negative",
+    "direct": {
+      "latency_ms": 865.0238999998692,
+      "error": null,
+      "answer": "मैं मौसम की जानकारी नहीं दे सकता, क्योंकि मैं केवल आपके ऑर्डर्स, ट्रैकिंग, पेमेंट और डिलीवरी से जुड़े सवालों में सहायता कर सकता हूँ। इस संबंध में आपकी क्या सहायता की जा सकती है?",
+      "prompt_tokens": 126,
+      "completion_tokens": 42
+    },
+    "cache_assisted": {
+      "lookup_latency_ms": 29.441299999234616,
+      "is_hit": false,
+      "matched_id": null,
+      "negation_blocked": false,
+      "margin_blocked": false,
+      "total_latency_ms": 945.3770999989501,
+      "llm_latency_ms": 918.7829999991663,
+      "answer": "मैं इस बारे में जानकारी नहीं दे सकता, क्योंकि मैं केवल आपके ऑर्डर, ट्रैकिंग, भुगतान और डिलीवरी से जुड़े सवालों में सहायता कर सकता हूँ। मौसम की जानकारी के लिए कृपया किसी मौसम ऐप का उपयोग करें।",
+      "used_near_miss_context": false,
+      "near_miss_id": null,
+      "error": null
+    }
+  },
+  {
+    "query_id": "Q-100",
+    "query_text": "What is your refund policy for a flight ticket I booked?",
+    "language": "en",
+    "expected_faq_id": null,
+    "expected_match": "negative",
+    "direct": {
+      "latency_ms": 968.3089999998629,
+      "error": null,
+      "answer": "I cannot help with flight tickets, as our app only supports quick-commerce retail orders. Please check your booking confirmation or contact the airline's customer support for details regarding flight ticket refunds.",
+      "prompt_tokens": 133,
+      "completion_tokens": 38
+    },
+    "cache_assisted": {
+      "lookup_latency_ms": 33.7760000002163,
+      "is_hit": false,
+      "matched_id": null,
+      "negation_blocked": false,
+      "margin_blocked": false,
+      "total_latency_ms": 976.9969999997556,
+      "llm_latency_ms": 944.7080999998434,
+      "answer": "I can only answer questions related to orders, payments, delivery, and returns for our quick-commerce app. We do not sell flight tickets, so I cannot provide a refund policy for them.",
+      "used_near_miss_context": true,
+      "near_miss_id": "FAQ-017",
+      "error": null
+    },
+    "near_miss_subtest": {
+      "with_context_answer": "I can only answer questions related to orders, payments, delivery, and returns for our quick-commerce app. We do not sell flight tickets, so I cannot provide a refund policy for them.",
+      "without_context_answer": "We do not sell flight tickets or handle travel bookings, as our platform is strictly for quick-commerce retail deliveries. Therefore, we cannot provide a refund policy for airline travel.",
+      "near_miss_id": "FAQ-017",
+      "without_context_error": null
+    }
+  }
+]

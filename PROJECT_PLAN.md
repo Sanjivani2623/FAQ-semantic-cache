@@ -192,6 +192,44 @@
   written up in the README's limitations section (Day 3 Step 8): the flag is "context offered",
   not "context was useful".
 
+- **Day 3 — Step 5: direct-LLM vs. cache-assisted comparison, real Gemini calls (user-approved
+  plan: n=20 fixed/stratified sample, sequential calls, near-miss sub-test included).** A named,
+  reproducible 20-query subset of the 100-query eval set (`backend/scripts/run_day3_step5_comparison.py`,
+  `SAMPLE_QUERY_IDS`) was run two ways: "direct LLM" (Gemini called with no cache lookup at all)
+  and "cache-assisted" (the real `cache_service.lookup(source="faq")` pipeline, Gemini called only
+  on a miss). No write-back occurred (`cache_service.insert()` never called), so the real
+  `data/chroma_db` was not touched. All rows logged to `request_log` with `origin="benchmark"`,
+  not `"chat"`, so the `/chat`-only analytics dashboard is unaffected. **Result (10 hits / 10
+  misses out of 20): hit-labeled queries averaged 52 ms cache-assisted vs. 2,404 ms direct
+  (~46x faster, 0 vs. 10 LLM calls); miss-labeled queries averaged 2,597 ms cache-assisted vs.
+  2,891 ms direct (comparable, since both make one real Gemini call either way - the lookup
+  itself only adds ~30-45 ms).** Measured (not estimated) token usage on the 10 direct calls
+  corresponding to avoided hits: 1,772 tokens total (~177/query) - the real, sample-specific
+  token saving, not a general per-query estimate. **Near-miss sub-test (4 pairs, with vs. without
+  near-miss context, capped per the approved plan):** Q-003 (the documented genuine near-miss)
+  showed context clearly helping - the with-context answer named the app's actual 4-stage order
+  status flow, the without-context answer was generic; Q-024 showed a plausible but smaller
+  improvement (context added a real policy nuance about opened/used items); Q-068 and Q-100
+  (irrelevant near-miss context, per Step 4(d)'s finding that most in-band contexts are
+  irrelevant) showed Gemini correctly ignoring the irrelevant context in both the with- and
+  without-context answers - no case produced a worse or hallucinated answer. n=4 is far too small
+  to resolve Step 4(d)'s open question generally, but is a reassuring data point that the system
+  instruction's "use only if genuinely relevant" guard is doing its job at this sample size.
+  **Operational finding, not a dataset/threshold decision:** the Gemini free tier's 15
+  requests/minute cap was hit mid-run on unthrottled sequential calls (6 direct + 4 miss + 2
+  sub-test calls failed with `429 RESOURCE_EXHAUSTED`); fixed by a second, targeted run
+  (`backend/scripts/run_day3_step5_retry.py`) retrying exactly those 12 calls with a 5-second
+  pace between every Gemini call - all 12 then succeeded, and every number reported above is from
+  the error-free, retried data (the raw 429 responses were never counted as misses or folded into
+  latency figures). Flagged as a real constraint worth a line in the README: an unthrottled
+  direct-LLM-only system under modest concurrent load would need its own backoff/queueing, which
+  a cache avoids simply by not making half the calls. Full per-query answers (including both
+  near-miss sub-test answers) in `backend/evaluation/step5_comparison_results.json`. Caveats
+  (stated plainly, not to be dropped when this is summarized elsewhere): n=20 is a small,
+  deliberately stratified sample, not a random one - no precision/recall-style percentage should
+  be generalized from it; "direct LLM" means skipping the cache lookup for that call, not a
+  hypothetical system that never had a cache.
+
 ## Project goal
 
 Build a small, reliable, measurable semantic caching layer for an AI-powered e-commerce FAQ chatbot in **3 days**.
