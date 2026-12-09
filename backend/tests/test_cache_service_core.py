@@ -36,10 +36,15 @@ def test_positive_english_cancellation():
     assert d.match.id == "FAQ-006"
 
 
-def test_positive_english_payments():
+def test_margin_gate_trade_off_q041_is_now_a_deliberate_miss():
+    # Day 3 Step 4(b): Q-041 was a correct FAQ-021 hit (0.8935) but leads
+    # FAQ-025 by only 0.0087 (< min_top_margin 0.010), so it now falls through
+    # to the LLM. This is one of the 4 correct hits the approved margin gate
+    # trades away; retrieval still ranks the right FAQ first.
     d = evaluate("What are all the ways I can pay for my order?")  # Q-041
-    assert d.is_hit
-    assert d.match.id == "FAQ-021"
+    assert not d.is_hit
+    assert d.margin_blocked
+    assert d.candidates[0].id == "FAQ-021"
 
 
 def test_positive_english_delivery_instructions():
@@ -64,9 +69,16 @@ def test_plan_example_negated_cancel_is_blocked():
     assert d.negation_blocked
 
 
-def test_plan_example_return_question_still_hits():
+def test_margin_gate_trade_off_plan_example_return_is_now_a_deliberate_miss():
+    # Day 3 Step 4(b): the plan's own generic example is ambiguous between
+    # FAQ-012 (0.8921) and FAQ-006 (0.8902) - a 0.0019 lead, below
+    # min_top_margin 0.010 - so it now falls through to the LLM instead of
+    # being served FAQ-012 (non-perishable returns), which is arguably the
+    # wrong answer for a generic return question. Out-of-sample trade-off
+    # recorded in PROJECT_PLAN.md's decision log.
     d = evaluate("Can I return my order?")
-    assert d.is_hit
+    assert not d.is_hit
+    assert d.margin_blocked
 
 
 def test_eval_set_negated_cancel_is_blocked():

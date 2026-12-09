@@ -47,6 +47,9 @@ class ThresholdDecision:
     vetoed by Task 11's negation guard - distinct from is_hit=False due to
     no candidate clearing threshold at all. Useful for Task 12 testing and
     Day 3 evaluation diagnostics."""
+    margin_blocked: bool = False
+    """True if the top FAQ candidate cleared the threshold but its lead over
+    the best competing FAQ was below min_top_margin (Day 3 Step 4(b))."""
 
 
 def _is_expired(metadata: dict, now: float) -> bool:
@@ -71,10 +74,14 @@ class HitDecision:
     is_hit: bool
     match: SearchResult | None
     negation_blocked: bool
+    margin_blocked: bool = False
 
 
 def decide_hit(
-    query_text: str, candidates: list[SearchResult], threshold: float
+    query_text: str,
+    candidates: list[SearchResult],
+    threshold: float,
+    min_margin: float = 0.0,
 ) -> HitDecision:
     """Pure function: given an already-retrieved, already-expiry-filtered
     candidate list (ranked highest-similarity-first), decide hit or miss.
@@ -90,6 +97,15 @@ def decide_hit(
     The negation guard (Task 11) is only ever consulted once the top
     candidate has already cleared `threshold` - it can only turn a pass
     into a block, never create a hit on its own (see negation_guard.py).
+
+    Margin gate (Day 3 Step 4(b), `min_margin` > 0): a candidate that passed
+    the threshold and the negation guard is still a miss when its lead over
+    the best *competing FAQ* is strictly below `min_margin`. Only FAQ-source
+    candidates take part: runtime (generated) entries are near-duplicates of
+    FAQs by construction, so they neither count as competitors nor get gated
+    themselves. Negation takes precedence (it is checked first), so a
+    negation-blocked query is never reported as margin-blocked. Default 0.0
+    disables the gate, so existing callers behave exactly as before.
     """
     if not candidates:
         return HitDecision(is_hit=False, match=None, negation_blocked=False)
@@ -98,6 +114,7 @@ def decide_hit(
     passes_threshold = best.similarity >= threshold
 
     negation_blocked = False
+    margin_blocked = False
     is_hit = passes_threshold
     if passes_threshold and negation_guard.is_negation_mismatch(
         query_text, best.document
@@ -106,11 +123,20 @@ def decide_hit(
         # negates a cancel/return intent that this candidate affirms.
         is_hit = False
         negation_blocked = True
+    elif passes_threshold and min_margin > 0 and best.metadata.get("source") == "faq":
+        faq_candidates = [c for c in candidates if c.metadata.get("source") == "faq"]
+        if len(faq_candidates) >= 2:
+            # round() avoids float noise at the exact boundary (0.90 - 0.875).
+            lead = round(best.similarity - faq_candidates[1].similarity, 6)
+            if lead < min_margin:
+                is_hit = False
+                margin_blocked = True
 
     return HitDecision(
         is_hit=is_hit,
         match=best if is_hit else None,
         negation_blocked=negation_blocked,
+        margin_blocked=margin_blocked,
     )
 
 
@@ -152,7 +178,9 @@ def evaluate(
         :top_k
     ]
 
-    decision = decide_hit(query_text, candidates, effective_threshold)
+    decision = decide_hit(
+        query_text, candidates, effective_threshold, settings.min_top_margin
+    )
 
     return ThresholdDecision(
         query_text=query_text,
@@ -161,6 +189,7 @@ def evaluate(
         is_hit=decision.is_hit,
         match=decision.match,
         negation_blocked=decision.negation_blocked,
+        margin_blocked=decision.margin_blocked,
     )
 
 

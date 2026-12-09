@@ -62,6 +62,136 @@
   Axios, React Router, Lucide and Recharts were installed in the test but not yet imported by
   any build, so they are expected (not verified) to be unaffected.
 
+- **Day 3 — Final similarity threshold locked at 0.87 (user decision).** Step 3's formal
+  five-threshold benchmark (`eval_run id=1`, real `data/chroma_db`, 100-query set, 3
+  repetitions) showed none of the five plan thresholds (0.75/0.80/0.85/0.90/0.95) was a clean
+  choice: 0.75/0.80 tied at precision 0.495 / recall 0.800 / hit rate 97.0%; 0.85 gave precision
+  0.603 / recall 0.733 / hit rate 73.0%; 0.90 gave precision 0.897 / recall 0.433 / hit rate
+  29.0%; 0.95 gave precision 1.000 / recall 0.017 / hit rate 1.0%. The user asked for 0.87's
+  exact numbers before deciding; a dedicated run (`eval_run id=2`, same real index/dataset/
+  conditions, `thresholds=[0.87]`) gave **precision 0.712, recall 0.700, hit rate 59.0%** -
+  better than 0.85 on both precision and recall simultaneously, and closer to a usable
+  precision/recall balance than either neighbouring tested value. The user locked in **0.87**
+  on this basis (`backend/app/core/config.py`'s `similarity_threshold`, no longer provisional).
+  This does not fix the retrieval-quality and dataset-shape issues already flagged (FAQ-018
+  wrong-topic hit, FAQ-026 near-miss, the Q-076/077/082/084 no-matching-FAQ pattern, Hindi/
+  Hinglish retrieval weakness, `NEAR_MISS_MARGIN` overlap) - those are Day 3 Step 4, explicitly
+  deferred to a separate fix pass rather than chased via threshold choice alone. The four
+  borderline dataset-label candidates raised during Step 3's FP review at the 0.85 row
+  (Q-079, Q-080, Q-081, Q-085) were reviewed and resolved as **no relabel** - they stay as
+  designed hard negatives, not treated as mislabelled data.
+
+- **Day 3 — Run-artifact JSON files kept tracked in Git (user decision).** `eval_run` outputs
+  `backend/evaluation/last_run_examples.json` (id=1, the five-threshold sweep) and
+  `backend/evaluation/last_run_examples_087.json` (id=2, the 0.87-only confirmation run) are
+  both regenerable by rerunning `backend/scripts/run_day3_benchmark.py`, which made them
+  gitignore candidates. The user chose to keep both tracked in Git instead, as a record of the
+  exact evidence the threshold decision above was based on - neither file is added to
+  `.gitignore`.
+
+- **Day 3 — "No matching FAQ exists" false positives left as a documented limitation, not a code
+  fix (user decision).** At the locked 0.87 threshold, five eval queries ask about a scenario the
+  30-FAQ corpus genuinely does not cover - withdrawing an already-submitted refund/return request
+  (Q-076, Q-077), a delivery-speed competitor comparison (Q-078, the known FAQ-026 near-miss,
+  which now scores 0.878 - *above* 0.87, so it is a wrong hit rather than a miss, and Day 2's
+  near-miss-context fallback no longer reaches it), changing the delivery address after placing
+  an order (Q-082), and exchanging an item for a different size instead of returning it (Q-084).
+  Each lands on a topically-adjacent FAQ (FAQ-020, FAQ-026, FAQ-006, FAQ-012) via word overlap -
+  "cancel"/"refund"/"order", "delivery", etc. - not real topical match. Three options were
+  considered: (1) document as a known limitation, no code change; (2) a narrow keyword/action-
+  mismatch guard scoped to these five patterns, same shape as `negation_guard.py`; (3) a cross-
+  encoder reranker as a general second-stage check on top-1, which would need a new model
+  dependency and add latency. The user chose (1): a five-pattern-specific heuristic would be
+  overfit to this exact eval set rather than a real fix, and this is the same "embedding
+  similarity genuinely can't distinguish close-wording/different-intent pairs" limit already
+  logged for the hard-negative false positives above - not something threshold tuning or a small
+  guard can close without a real architectural change (option 3), which is out of scope for this
+  pass. No code was changed for this item; it is tracked here and in the eventual README's
+  limitations section (Day 3 Step 8).
+
+- **Day 3 — FAQ-018 wrong-topic retrieval: root cause + fix = a top-1 vs top-2 margin gate
+  (user decision, "go with your recommendation").** Investigation against the real index and
+  the 100 eval queries found FAQ-018 is NOT a uniquely bad "magnet": its mean similarity to the
+  eval queries is 0.830 vs 0.816 for the corpus, and it is top-1 for 6 queries (max is 7,
+  FAQ-022). The real cause is e5-small's compressed score range - almost every FAQ scores
+  0.80-0.90 against any order-related query, so the right-vs-wrong lead is often ~0.01 (Q-029:
+  wrong FAQ-018 0.8922, FAQ-017 0.8870, correct FAQ-015 0.8836) - plus FAQ-018's long,
+  first-person indexed text ("I'm missing an item from my order - ...") which pulls in vague
+  "my order ... refund/return" queries (Task 11's "I cannot return my order." -> FAQ-018 at
+  0.8723). Options considered: (1) document as a known limitation; (2) rewrite FAQ-018's
+  indexed text - tested three rewrites in memory, none changed any benchmark number and none
+  fixed Q-029, so rejected as whack-a-mole; (3) a minimum top-1 vs top-2 margin gate. The user
+  chose (3): `settings.min_top_margin = 0.010`, applied in `cache_service.decide_hit()` after the
+  threshold and negation guard; a hit whose lead over the best competing *FAQ* is strictly below
+  0.010 is a miss (-> Gemini). Only FAQ-source candidates take part (generated cache entries are
+  near-duplicates of FAQs by construction, so they neither compete nor get gated). Real result
+  at threshold 0.87, 100 queries, in-memory benchmark path (margin 0 reproduces `eval_run id=2`
+  exactly): TP/FP/FN/TN 42/11/18/29 -> 38/8/22/32; precision 0.712 -> 0.776; recall 0.700 ->
+  0.633; hit rate 59% -> 49%; wrong-FAQ hits 6 -> 3. Removed false positives: Q-070, Q-077,
+  Q-084; removed wrong-FAQ hits: Q-013, Q-017, Q-029; correct hits traded away: Q-019, Q-025,
+  Q-041, Q-051. **Caveats:** 0.010 was chosen in-sample on the same 100 queries (4 correct hits
+  lost vs 7 bad hits removed - small and noisy), and it does NOT fix the "I cannot return my
+  order." probe (lead 0.0103). Out-of-sample cost found while running the suite: the plan's own
+  "Can I return my order?" (FAQ-012 0.8921 vs FAQ-006 0.8902, lead 0.0019) is now a miss; both
+  that and Q-041 have regression tests asserting the new deliberate-miss behaviour. Set
+  `MIN_TOP_MARGIN=0` to disable. `margin_blocked` is exposed on `ThresholdDecision`/`HitDecision`
+  but not yet in the request log or `/chat` response, and the benchmark's run conditions do not
+  record the margin (schema change, deferred).
+
+- **Day 3 — Hindi/Hinglish retrieval weakness left as a documented limitation, not a code fix
+  (user decision, option 1).** Measured on the 60 positive eval queries at the locked 0.87 +
+  margin 0.010 (in-memory, real model, English-only FAQ corpus): the "Hindi/Hinglish weakness"
+  is two distinct effects, not one. **Hindi (Devanagari)** is a score-offset problem: the right
+  FAQ is ranked first 13/15 times (English: 25/30), but its average similarity is ~0.881 vs
+  ~0.903 for English, so 4 of its 6 misses (Q-018, Q-030, Q-042, Q-050) are correct-top-1 hits
+  that fall just under the threshold; the other two are wrong-FAQ retrievals (Q-014 ranks the
+  right FAQ 15th, Q-022). **Hinglish** is a genuine retrieval problem: right FAQ ranked first only
+  10/15 times, and all 5 of its wrong-top-1 misses put it at rank 2-7 (Q-004, Q-024, Q-028, Q-052,
+  Q-060) - romanized Hindi function words carry almost no signal for e5-small, so English
+  loanwords ("order", "delivery") dominate, and FAQ-022 (Cash on Delivery) is top-1 for Q-004,
+  Q-052 and Q-060. Hindi + Hinglish are exactly half the positives and about half the false
+  negatives, so the real gap is modest (recall roughly 63% vs 77% for English, before the margin
+  gate), and the earlier "10 of 16 false negatives are Hindi/Hinglish" overstated it. Options
+  considered: (1) document as a known limitation; (2) a Devanagari-only lower threshold (~0.84):
+  Hindi true positives 9 -> 12/15 but false positives 1 -> 4/8, a 3-for-3 trade on a 15/8-query
+  sample, and lowering it for Hinglish added false positives with no true positives; (3) index
+  Hindi/Hinglish paraphrases of each FAQ as extra passages: Hinglish top-1 retrieval 10 -> 15/15
+  but served correct hits unchanged at 10/15, English top-1 down 1-2 queries, and the paraphrases
+  were written by the assistant (not independent) and change the corpus; (4) a larger
+  multilingual model (e.g. multilingual-e5-base): not measured, ~1.1 GB download, and would
+  invalidate the locked 0.87 / 0.010 calibration. The user chose (1): nothing tested improved the
+  served-correct-hit count in a way that was not noise or a trade-off, and this fits the MVP
+  scope. No code changed. To be written up in the README's limitations section (Day 3 Step 8),
+  with option (4) as the natural future-work item.
+
+- **Day 3 — `NEAR_MISS_MARGIN` overlap left as a documented limitation, not a code fix (user
+  decision, option 1).** Measured against the real index at the locked setup (0.87 threshold,
+  margin gate 0.010, FAQ-only, 100 eval queries, 51 misses; "relevant" = the top candidate is the
+  FAQ the query is genuinely about). With the current `NEAR_MISS_MARGIN = 0.05` (band
+  [0.82, 0.87)), 32 of 51 misses receive near-miss context but only 10 (31%) of those contexts
+  are relevant; shrinking the margin does not improve selectivity (0.03: 8 of 23 = 35%; 0.02: 4
+  of 14 = 29%; 0.01: 2 of 9 = 22%) - it only removes relevant and irrelevant contexts alike.
+  Neither similarity (mean 0.850 relevant vs 0.848 irrelevant) nor top-1/top-2 lead (0.0115 vs
+  0.0089) separates the two groups, so no cheap numeric selector exists - the same
+  embedding-resolution limit as the hard negatives. Answer quality is not affected (Gemini is
+  instructed to use the context only if relevant, and correctly ignored it in the airspeed
+  example); the measured costs are (1) `used_near_miss_context` / `near_miss_id` in the API
+  response and request log are noisy signals (~two-thirds of in-band contexts irrelevant), and
+  (2) `cache_eligibility.py` refuses to cache any answer generated with near-miss context, so 32
+  of 51 eval misses (63%) are excluded from write-back (the eval set is negative-heavy; real
+  traffic would likely see a smaller share). Separately, the (b) margin gate means misses blocked
+  at >= 0.87 (12 of 51, 5 with the relevant FAQ on top: Q-019, Q-025, Q-041, Q-051, Q-061) get no
+  near-miss context because `llm_service._pick_near_miss()` only offers context below the
+  threshold; extending it was not proposed (new behaviour). Options considered: (1) document as
+  a known limitation; (2) tighten to 0.03 or 0.02 (0.03: -7 irrelevant / -2 relevant contexts,
+  write-back exclusions 32 -> 23; 0.02: -12 / -6, exclusions -> 14); (3) remove near-miss context
+  entirely. The user chose (1): the trade in (2) is small and in-sample, there is no measurement
+  yet of whether near-miss context improves answers at all (Step 5's Gemini comparison, which
+  needs user approval before any call, is where that could be measured), and (3) would drop the
+  one documented working case (Q-003). No code changed; `NEAR_MISS_MARGIN` stays 0.05. To be
+  written up in the README's limitations section (Day 3 Step 8): the flag is "context offered",
+  not "context was useful".
+
 ## Project goal
 
 Build a small, reliable, measurable semantic caching layer for an AI-powered e-commerce FAQ chatbot in **3 days**.

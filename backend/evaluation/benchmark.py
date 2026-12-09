@@ -296,7 +296,10 @@ def run_benchmark(
     for threshold in thresholds:
         decisions = {
             q["query_id"]: decide_hit(
-                q["query_text"], first_pass_candidates[q["query_id"]], threshold
+                q["query_text"],
+                first_pass_candidates[q["query_id"]],
+                threshold,
+                settings.min_top_margin,
             )
             for q in queries
         }

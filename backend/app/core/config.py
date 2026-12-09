@@ -26,11 +26,19 @@ class Settings(BaseSettings):
     # similarity separation on the real eval set; e5-small gave a genuinely
     # usable precision/recall curve.
     embedding_model_name: str = "intfloat/multilingual-e5-small"
-    # Provisional, based on a quick Day 1 diagnostic sweep (not the full Day 3
-    # benchmark): 0.87 balances recall (~82%) against false positives (~30%).
-    # Day 3's formal 5-threshold benchmark will revisit this with real latency
-    # and precision/recall numbers before a final value is chosen.
+    # FINAL (confirmed Day 3 Step 3, user decision, eval_run id=2 on the real
+    # data/chroma_db): precision 0.712, recall 0.700, hit rate 59.0% - the best
+    # balance across the five plan thresholds (0.75/0.80/0.85/0.90/0.95) plus
+    # this one. See HANDOFF.md's "Step 3" section for the full table and the
+    # FP/FN review that went with it.
     similarity_threshold: float = 0.87
+    # Day 3 Step 4(b) (user-approved): a hit must also lead the best competing
+    # FAQ by at least this much cosine similarity, otherwise it is treated as
+    # ambiguous and falls through to the LLM. e5-small squashes scores into a
+    # narrow band, so right-vs-wrong FAQs often differ by ~0.01. 0.010 was
+    # chosen in-sample on the 100-query set (see PROJECT_PLAN.md decision log);
+    # set to 0.0 to disable. Applies to FAQ-vs-FAQ comparisons only.
+    min_top_margin: float = 0.010
 
     # Cache
     cache_ttl_seconds: int = 86400
