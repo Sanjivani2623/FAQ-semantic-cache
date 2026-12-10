@@ -171,15 +171,21 @@ def evaluate(
 
     # Over-fetch so that excluding expired entries still leaves up to
     # top_k genuinely live candidates, instead of silently returning fewer.
+    # Expired entries are already excluded inside the search (so they can't
+    # take a top_k slot); the Python check below is a defensive second pass
+    # for entries that expire between the query and now.
     raw_candidates = vector_search_service.search(
         query_text, top_k=top_k * _EXPIRY_FILTER_MARGIN, source=source
     )
-    candidates = [c for c in raw_candidates if not _is_expired(c.metadata, now)][
-        :top_k
-    ]
+    live = [c for c in raw_candidates if not _is_expired(c.metadata, now)]
+    candidates = live[:top_k]
 
+    # The margin gate needs the best *competing FAQ*, which live generated
+    # entries could otherwise crowd out of the top_k slice (Step 6 gap 4).
+    # So the decision sees the wider live list; the returned candidates stay
+    # trimmed to top_k. decide_hit() only reads live[0] and the FAQ runner-up.
     decision = decide_hit(
-        query_text, candidates, effective_threshold, settings.min_top_margin
+        query_text, live, effective_threshold, settings.min_top_margin
     )
 
     return ThresholdDecision(

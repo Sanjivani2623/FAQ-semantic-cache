@@ -48,15 +48,15 @@ request logging, full pytest suite passing. Frontend (`frontend/`) not yet start
 | 3 | Real 5-threshold benchmark run; human review gate | **DONE — threshold locked at 0.87** (`eval_run id=2`: precision 0.712, recall 0.700, hit rate 59.0%). Borderline labels Q-079/080/081/085: no relabel. |
 | 4 | Fixes for the false positives flagged in Step 3 | **DONE** — (a) "no matching FAQ" pattern, (c) Hindi/Hinglish weakness, (d) `NEAR_MISS_MARGIN` overlap: documented as known limitations, no code change. (b) FAQ-018 wrong-topic hits: fixed via `min_top_margin = 0.010` margin gate. |
 | 5 | Direct-LLM vs cache-assisted comparison, real Gemini calls | **DONE** — n=20 stratified sample, sequential calls, user-approved. Cache hits ~46x faster than direct LLM (52ms vs 2,404ms avg), 50% of sample avoided an LLM call, ~177 tokens/avoided-call measured. Near-miss context sub-test (4 pairs): helped in 1-2, never hurt. Full numbers in PROJECT_PLAN.md decision log; raw data in `step5_comparison_results.json`. |
-| 6 | TTL/invalidation + negation test audit; fill gaps only | **next** |
+| 6 | TTL/invalidation + negation test audit; fill gaps only | **DONE** — audit found 4 gaps (user-approved), all fixed. 1-2: negation-guard spelling coverage and negated stored questions. 3: `build()` now deletes FAQ IDs removed from `faqs.json`. 4: expired entries excluded inside the Chroma query (`include_expired=False`), and the margin gate sees the wider live candidate list. 15 new tests, 209/209 passing. Details in PROJECT_PLAN.md decision log. |
 | 7 | Frontend: scaffold `frontend/`, pages in priority order (Evaluation Lab + Chat Playground first, then Analytics, then Cache Explorer) | pending |
 | 8 | README, architecture diagram, limitations, interview notes, screenshots/demo | pending |
 
 Full per-step reasoning, numbers, and user decisions: `PROJECT_PLAN.md`'s decision log (chronological, one entry per judgment call).
 
-## Uncommitted Day 3 changes (as of end of Step 5)
-Modified: `PROJECT_PLAN.md`, `backend/app/services/vector_search.py`, `backend/app/services/cache_service.py`, `backend/app/database/connection.py`, `backend/app/main.py`, this file.
-New/untracked: `backend/app/database/eval_log.py`, `backend/app/schemas/evaluate.py`, `backend/app/api/routes/evaluate.py`, `backend/evaluation/benchmark.py`, `backend/scripts/run_day3_benchmark.py`, `backend/scripts/run_day3_step5_comparison.py`, `backend/scripts/run_day3_step5_retry.py`, run-artifact JSONs, and the Day 3 test files (`test_source_filter.py`, `test_search_timed.py`, `test_decide_hit.py`, `test_benchmark_*.py`, `test_eval_log.py`, `test_evaluate_endpoint.py`, `test_margin_gate.py`).
+## Uncommitted Day 3 changes (as of end of Step 6)
+Modified: `PROJECT_PLAN.md`, `backend/app/services/vector_search.py`, `backend/app/services/cache_service.py`, `backend/app/services/faq_index_service.py`, `backend/app/services/negation_guard.py`, `backend/app/database/connection.py`, `backend/app/main.py`, `backend/tests/test_negation_guard.py`, `backend/tests/test_search_timed.py`, this file.
+New/untracked: `backend/tests/test_step6_gaps.py`, `backend/app/database/eval_log.py`, `backend/app/schemas/evaluate.py`, `backend/app/api/routes/evaluate.py`, `backend/evaluation/benchmark.py`, `backend/scripts/run_day3_benchmark.py`, `backend/scripts/run_day3_step5_comparison.py`, `backend/scripts/run_day3_step5_retry.py`, run-artifact JSONs, and the Day 3 test files (`test_source_filter.py`, `test_search_timed.py`, `test_decide_hit.py`, `test_benchmark_*.py`, `test_eval_log.py`, `test_evaluate_endpoint.py`, `test_margin_gate.py`).
 **Real data, not test artifacts — do not clean up:** `backend/data/request_log.db` now has genuine `eval_run id=1`/`id=2` rows plus ~46 real `origin="benchmark"` request-log rows from Step 5.
 
 ## Windows gotchas likely to recur

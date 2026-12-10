@@ -54,18 +54,50 @@ class TimedSearch:
 class VectorSearchService:
     """Stateless wrapper around the shared ChromaDB collection for query-time lookups."""
 
+    @staticmethod
+    def _build_where(source: str | None, include_expired: bool) -> dict | None:
+        """Chroma metadata filter: optional source match, plus (unless
+        include_expired) "FAQ, or runtime entry whose expires_at is still in
+        the future". FAQ records carry no expires_at, hence the explicit
+        source=="faq" branch."""
+        conditions: list[dict] = []
+        if source is not None:
+            conditions.append({"source": source})
+        if not include_expired:
+            conditions.append(
+                {
+                    "$or": [
+                        {"source": "faq"},
+                        {"expires_at": {"$gt": time.time()}},
+                    ]
+                }
+            )
+        if not conditions:
+            return None
+        return conditions[0] if len(conditions) == 1 else {"$and": conditions}
+
     def search(
-        self, query_text: str, top_k: int = 3, source: str | None = None
+        self,
+        query_text: str,
+        top_k: int = 3,
+        source: str | None = None,
+        include_expired: bool = False,
     ) -> list[SearchResult]:
         """Return up to top_k closest entries to query_text, ranked by
         cosine similarity (highest first). Thin wrapper over search_timed()
         that discards the timings, so there is exactly one retrieval
         implementation. See search_timed() for the full contract.
         """
-        return self.search_timed(query_text, top_k=top_k, source=source).results
+        return self.search_timed(
+            query_text, top_k=top_k, source=source, include_expired=include_expired
+        ).results
 
     def search_timed(
-        self, query_text: str, top_k: int = 3, source: str | None = None
+        self,
+        query_text: str,
+        top_k: int = 3,
+        source: str | None = None,
+        include_expired: bool = False,
     ) -> TimedSearch:
         """Same retrieval as search(), also reporting embedding time and
         vector-store time separately (Day 3: the benchmark must not lump them
@@ -81,16 +113,14 @@ class VectorSearchService:
         empty index must not raise, per PROJECT_PLAN's vector search
         requirements.
 
-        Note: this does not yet filter out expired/deleted entries. No
-        collection entry has expiry metadata until Task 10 (cache
-        hit/miss + TTL) adds cached LLM answers with an expiry timestamp;
-        today's entries are all permanent FAQ records. That filtering will
-        be added here (or as a metadata `where` filter) once expiry
-        metadata exists - tracked, not forgotten.
+        include_expired: False (default) excludes expired runtime entries
+        inside the store query itself (metadata filter), so expired entries
+        can never occupy one of the top_k slots. FAQ entries have no
+        expires_at and are always eligible. Pass True to see everything.
         """
         store_start = time.perf_counter()
         collection = faq_index_service.get_collection()
-        where = {"source": source} if source is not None else None
+        where = self._build_where(source, include_expired)
         if where is None:
             existing_count = collection.count()
         else:

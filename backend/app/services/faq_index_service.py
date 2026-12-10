@@ -115,6 +115,18 @@ class FAQIndexService:
             documents=questions,
             metadatas=metadatas,
         )
+
+        # Retire FAQs that were removed from faqs.json: delete source=="faq"
+        # records whose ID is no longer in the file. Runtime cache entries
+        # (source=="cache") are never touched.
+        current_ids = set(ids)
+        stale_ids = [
+            existing_id
+            for existing_id in collection.get(where={"source": "faq"}, include=[])["ids"]
+            if existing_id not in current_ids
+        ]
+        if stale_ids:
+            collection.delete(ids=stale_ids)
         return len(ids)
 
     def count(self) -> int:

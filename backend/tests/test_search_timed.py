@@ -60,7 +60,7 @@ def test_search_delegates_to_search_timed(monkeypatch):
     monkeypatch.setattr(
         vector_search_service,
         "search_timed",
-        lambda query_text, top_k=3, source=None: TimedSearch(
+        lambda query_text, top_k=3, source=None, include_expired=False: TimedSearch(
             results=sentinel, embed_ms=1.0, query_ms=2.0
         ),
     )

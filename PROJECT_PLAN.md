@@ -230,6 +230,63 @@
   be generalized from it; "direct LLM" means skipping the cache lookup for that call, not a
   hypothetical system that never had a cache.
 
+- **Day 3 Step 6 — TTL/invalidation + negation guard audit; all four found gaps fixed.**
+  Audited the existing TTL/expiry logic (`cache_service.py`) and negation guard
+  (`negation_guard.py`) against the project's stated requirements and existing test coverage,
+  with no code changes until gaps were confirmed by reproduction against a temporary (non-
+  production) Chroma index and proposed for approval. Baseline: 194 tests passing. Found and
+  user-approved 4 gaps; **all four implemented:**
+  1. *(fixed)* **Negation-guard spelling coverage.** The curly apostrophe (`'`, U+2019 - common
+     from phone/chat autocorrect), the no-apostrophe spellings `cant`/`dont`, and the Hinglish
+     short form `nhi` were not recognized as negation markers, so e.g. "I can't cancel my order"
+     with a curly apostrophe, or "order cancel nhi ho raha hai", were NOT blocked when they
+     should have been. Fixed in `negation_guard.py`: curly apostrophe is normalized to straight
+     ASCII apostrophe before the existing `n't`-contraction regex runs (so it still becomes
+     " not" and tokenizes as its own token), and `cant`/`dont`/`nhi` were added directly to
+     `_NEGATION_MARKERS` as whole-token markers.
+  2. *(fixed)* **Negation guard broke once generated answers get written back.** The guard
+     assumed every stored FAQ/cache document is phrased affirmatively - true for the original 30
+     FAQs, but no longer true once `cache_service.insert()` writes back a generated answer whose
+     *question* text is itself a negated query (e.g. a user asks "I cannot cancel my order.",
+     gets a real Gemini answer, and that exact negated question is now the stored document).
+     Asking the identical negated question again was being blocked every time - a correctness
+     bug (never serves its own cache entry) and a real cost bug (a new Gemini call, and another
+     near-duplicate cache write, on every repeat). Fixed in `negation_guard.py`:
+     `is_negation_mismatch()` now checks negation on BOTH sides - an intent only counts as
+     "affirmed" by the matched document if it is present there AND NOT itself negated. A query
+     that negates an intent the document also negates (same phrasing pattern) is now correctly
+     treated as a hit, not a mismatch. The original documented behaviour (negated query against
+     an affirmative FAQ, e.g. FAQ-006) is unchanged and still covered by its original test.
+  - Added 9 new unit tests to `tests/test_negation_guard.py` (spelling coverage: straight
+    apostrophe regression, curly apostrophe, no-apostrophe `cant`/`dont`, Hinglish `nhi`;
+    negated-document handling: negated-query-vs-negated-document hit, differently-phrased
+    negated-document hit, negated-query-vs-affirmative-document still blocked (regression),
+    and the documented out-of-scope reverse case). Full suite: 203 passed (194 baseline + 9 new),
+    no regressions.
+  3. *(fixed)* **Retired FAQs survived a rebuild.** `faq_index_service.build()` only upserted,
+     so an FAQ removed from `faqs.json` stayed in the index (rebuilt with 29 FAQs, index still
+     held 30) and its old answer could still be served. `build()` now deletes `source=="faq"`
+     records whose ID is no longer in the file; runtime cache entries are never touched.
+  4. *(fixed)* **Expired entries took search slots.** Expiry was only filtered in Python after
+     retrieval, so many expired duplicates could push the runner-up FAQ out of the fetched
+     candidates; the margin gate then lost its competitor (8 expired copies of "Can I return my
+     order?" turned a deliberate miss into a hit; 9 returned no candidates). Two changes:
+     `vector_search.search()/search_timed()` exclude expired entries inside the Chroma query via a
+     metadata filter (FAQ, or `expires_at` in the future; new `include_expired=False` parameter,
+     `True` shows everything), and `cache_service.evaluate()` now passes the wider live candidate
+     list to `decide_hit()` so live generated entries cannot crowd the runner-up FAQ out of the
+     top_k slice either. The returned `candidates` stay trimmed to top_k; the Python expiry check
+     stays as a defensive second pass. The live-crowding case was reproduced only with a
+     deterministic stubbed candidate list, not on real data.
+  - Added 6 tests in `tests/test_step6_gaps.py` (temp index only): stale-FAQ removal, cache
+    entries survive a rebuild, search skips expired entries (and `include_expired=True` shows
+    them), cache-only search with only expired entries is empty, 9 expired duplicates no longer
+    change the "Can I return my order?" outcome, live generated entries do not hide the
+    runner-up FAQ. One existing test stub (`test_search_timed.py`) got the new keyword argument.
+    Full suite: 209 passed (203 + 6). No real Gemini calls.
+  - Left out on purpose: scheduled purging of expired entries, negation for intents beyond
+    cancel/return.
+
 ## Project goal
 
 Build a small, reliable, measurable semantic caching layer for an AI-powered e-commerce FAQ chatbot in **3 days**.
