@@ -327,15 +327,20 @@
   trigger real Gemini calls implicitly. `POST /api/v1/chat` was left unchanged. Instead a new
   `POST /api/v1/cache/lookup` (`routes/cache.py`, schemas `LookupRequest`/`LookupResponse` in
   `schemas/cache.py`, request validation shared with `/chat`) runs exactly the lookup `/chat` starts
-  with (`cache_service.lookup`) and stops there: **no Gemini call, no write-back of a generated entry,
-  no request-log row** (so playground lookups never appear in Analytics). It returns `cache_hit`,
+  with (`cache_service.lookup`) and stops there: **no Gemini call, no write-back of a generated entry**.
+  Request log (changed after the original design, user-approved 2026-12-12): a lookup **HIT** writes
+  one `chat`-origin request-log row (background task, same writer and redaction as `/chat`), because
+  otherwise Playground hits could never reach Analytics (hits are only ever decided by lookup; only
+  misses reach `/chat` via "Ask Gemini"). A lookup **miss writes nothing** (the follow-up `/chat` logs
+  it), so each question produces exactly one row. It returns `cache_hit`,
   `answer` and `matched_id` (hit only), `top_similarity` (hit or miss), `threshold`, `min_top_margin`,
   `negation_blocked`, `margin_blocked`, up to 3 `candidates` (id, question, similarity, source,
   category) and `lookup_latency_ms`. The playground will call real `/chat` (Gemini) only from a
   separate explicit "Ask Gemini" action that confirms every time.
-  - Tests: `tests/test_cache_lookup_endpoint.py`, 7 tests, throwaway index, Gemini stubbed to raise
-    if called: hit, miss, no side effects (cache stats unchanged, no request-log file created), flag
-    pass-through, and 422 for blank/over-long queries. All pass.
+  - Tests: `tests/test_cache_lookup_endpoint.py`, throwaway index, Gemini stubbed to raise
+    if called: hit, miss, no cache write (stats unchanged), hit logs exactly one `chat` row and the
+    analytics summary counts it, miss and blocked lookups log nothing, a flagged (PII) hit is logged
+    with `query_text` NULL, flag pass-through, and 422 for blank/over-long queries. All pass.
   - Live check on the real index (read-only): "How can I track my order?" is a hit on FAQ-001
     (0.970); "Can I return my order?" is a miss with `margin_blocked=true` (top 0.892);
     "I can't cancel my order" is a miss at 0.864 with neither flag; generated entries stayed at 0.
@@ -412,6 +417,47 @@
     used, per this session's explicit instruction not to repeat that mistake.
   - *Left out on purpose, matching the approved layout exactly:* no session history across
     lookups, no extra fields beyond what was specified, no computed similarity-gap display.
+
+- **Day 3 Step 7, page 3 - Analytics dashboard built; verified in the empty state only.** Layout
+  user-approved before code. Route `/analytics`, third nav link. It reads only
+  `GET /analytics/summary` (new `AnalyticsSummaryResponse` type and `getAnalyticsSummary()`) and
+  `GET /cache/stats` (existing type and `getCacheStats()` reused). Manual Refresh, no polling, no
+  derived numbers, no new dependency, no backend change. Null fields render as "n/a"; stages with
+  a null latency are left out of the bar chart and listed as "n/a" below it. When
+  `total_requests` is 0, the traffic, latency and token sections are replaced by a pointer to the
+  Chat Playground's "Ask Gemini"; cache content still shows.
+  - Verification: `npm run build` passed. The real endpoints returned `total_requests: 0` and
+    30 total / 30 FAQ / 0 generated / 0 expired entries, threshold 0.87, TTL 86400, and the
+    headless Edge screenshot matched, including after Refresh, with no console errors.
+  - **Not verified visually:** the populated view (traffic cards, latency chart and list, token
+    cards), because no `origin="chat"` request has been logged. No Gemini call was made and no
+    log row was added or removed to force it. Check it after the first real "Ask Gemini".
+    **Update 2026-12-12:** the populated view now exists (real `chat` rows are in the log), and
+    the "Expired entries" card is in the Cache content section at the bottom of the page.
+
+- **Day 3 Step 7, page 4 - Cache Explorer built and verified (no backend change).** Layout
+  user-approved before code. Route `/cache`, fourth nav link. One list call
+  (`GET /cache/entries?source=all`, new `getCacheEntries()`; `getFaqEntries()` now reuses it) plus
+  `GET /cache/stats` for four count cards (total, FAQ, generated, expired). A source filter
+  (All / Generated / FAQ) and a text search over id, question, answer and category, both applied
+  in the browser (the backend has no search endpoint; the page says so). Table columns: id,
+  question and answer (long answers collapse behind "Show full answer"), source, created, expires
+  (local time, from epoch seconds; FAQ rows show "n/a" / "Never"; expired rows get an "Expired"
+  marker), actions. Generated rows get Delete with an inline confirm that names the id; FAQ rows
+  show "Protected" (the backend would answer 403). "Clear generated entries" has an inline
+  confirm that states how many entries go and that FAQs are kept. After either action the page
+  reloads and shows a status line; errors use `describeError`. New API helpers
+  `deleteCacheEntry()` and `clearCache()`, new types `DeleteEntryResponse`, `ClearCacheResponse`,
+  `CacheSourceFilter`, new formatter `fmtTimestampOrNA()`. No new dependency.
+  - Verification: `npm run build` passed. Against the real backend, headless Edge loaded the
+    page (31 rows = 30 FAQ + 1 generated; created/expires times matched the entry's real epoch
+    timestamps), the Generated filter showed 1 row, search "order status" showed 2 rows and a
+    nonsense search showed the empty state, the Delete confirm named `CACHE-e4aecbbe361b`, and the
+    Clear confirm said "Remove all 1 generated entry? FAQ entries are kept." No console errors.
+    The browser only made GET requests.
+  - **Not verified in the browser:** the confirmed Delete and confirmed Clear. They would remove
+    the one real generated cache entry, so the confirm buttons were never clicked. The endpoints
+    themselves are covered by `tests/test_cache_endpoints.py` (throwaway index).
 
 ## Project goal
 

@@ -80,6 +80,20 @@ export interface CacheEntriesResponse {
   entries: CacheEntry[];
 }
 
+/** Mirrors schemas/cache.py DeleteEntryResponse. */
+export interface DeleteEntryResponse {
+  deleted: boolean;
+  entry_id: string;
+}
+
+/** Mirrors schemas/cache.py ClearCacheResponse: generated entries only, never FAQs. */
+export interface ClearCacheResponse {
+  deleted: number;
+}
+
+/** Query param of GET /cache/entries. */
+export type CacheSourceFilter = "all" | "cache" | "faq";
+
 export interface CacheStatsResponse {
   total_entries: number;
   faq_entries: number;
@@ -140,4 +154,30 @@ export interface ChatResponse {
   lookup_latency_ms: number;
   llm_latency_ms: number | null;
   total_latency_ms: number;
+}
+
+// --- Analytics dashboard (page 3) types ---
+// Mirrors backend/app/schemas/analytics.py's AnalyticsSummaryResponse 1:1.
+// Every rate/average/percentile/token field is nullable - render null as
+// "n/a", never as 0.
+
+export interface AnalyticsSummaryResponse {
+  total_requests: number;
+  cache_hits: number;
+  cache_misses: number;
+  hit_rate: number | null;
+
+  llm_calls_made: number;
+  llm_calls_avoided: number;
+
+  avg_total_latency_ms: number | null;
+  p95_total_latency_ms: number | null;
+  avg_lookup_latency_ms: number | null;
+  avg_llm_latency_ms: number | null;
+  avg_hit_latency_ms: number | null;
+  avg_miss_latency_ms: number | null;
+
+  total_prompt_tokens: number | null;
+  total_completion_tokens: number | null;
+  requests_with_token_data: number;
 }

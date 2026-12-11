@@ -1,8 +1,12 @@
 import axios from "axios";
 import type {
+  AnalyticsSummaryResponse,
   CacheEntriesResponse,
+  CacheSourceFilter,
   CacheStatsResponse,
   ChatResponse,
+  ClearCacheResponse,
+  DeleteEntryResponse,
   EvaluateRequest,
   EvaluateResponse,
   LookupResponse,
@@ -30,14 +34,45 @@ export async function getCacheStats(): Promise<CacheStatsResponse> {
 
 /** The FAQ corpus, used only to show question text next to FAQ ids. */
 export async function getFaqEntries(): Promise<CacheEntriesResponse> {
+  return getCacheEntries("faq");
+}
+
+/** Cache Explorer list: generated entries come first (newest first), then FAQs. */
+export async function getCacheEntries(
+  source: CacheSourceFilter = "all",
+): Promise<CacheEntriesResponse> {
   const { data } = await http.get<CacheEntriesResponse>("/cache/entries", {
-    params: { source: "faq" },
+    params: { source },
   });
   return data;
 }
 
-/** Read-only cache decision for the Chat Playground: no Gemini call, no
- * write-back, no request-log row. Safe to call freely. */
+/** Deletes one generated entry. The backend answers 403 for an FAQ id and
+ * 404 for an unknown id; describeError turns both into a readable sentence. */
+export async function deleteCacheEntry(id: string): Promise<DeleteEntryResponse> {
+  const { data } = await http.delete<DeleteEntryResponse>(
+    `/cache/entries/${encodeURIComponent(id)}`,
+  );
+  return data;
+}
+
+/** Removes every GENERATED entry. The FAQ corpus is never touched. */
+export async function clearCache(): Promise<ClearCacheResponse> {
+  const { data } = await http.post<ClearCacheResponse>("/cache/clear");
+  return data;
+}
+
+/** Traffic/performance metrics for real chat requests only (origin="chat").
+ * Evaluation/benchmark runs are always excluded server-side. */
+export async function getAnalyticsSummary(): Promise<AnalyticsSummaryResponse> {
+  const { data } = await http.get<AnalyticsSummaryResponse>("/analytics/summary");
+  return data;
+}
+
+/** Cache decision for the Chat Playground: no Gemini call, no write-back.
+ * A HIT is logged once as a real chat request (so Analytics counts it); a
+ * miss is not logged here - "Ask Gemini" (POST /chat) logs that. Safe to
+ * call freely. */
 export async function lookupCache(query: string): Promise<LookupResponse> {
   const { data } = await http.post<LookupResponse>("/cache/lookup", { query });
   return data;

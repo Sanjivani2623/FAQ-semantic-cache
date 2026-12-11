@@ -1,4 +1,6 @@
 import { NavLink, Route, Routes } from "react-router-dom";
+import { Analytics } from "./pages/Analytics";
+import { CacheExplorer } from "./pages/CacheExplorer";
 import { ChatPlayground } from "./pages/ChatPlayground";
 import { EvaluationLab } from "./pages/EvaluationLab";
 
@@ -18,6 +20,12 @@ export default function App() {
             <NavLink to="/chat" className={navLinkClass}>
               Chat playground
             </NavLink>
+            <NavLink to="/cache" className={navLinkClass}>
+              Cache explorer
+            </NavLink>
+            <NavLink to="/analytics" className={navLinkClass}>
+              Analytics
+            </NavLink>
           </nav>
         </div>
       </header>
@@ -25,6 +33,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<EvaluationLab />} />
           <Route path="/chat" element={<ChatPlayground />} />
+          <Route path="/cache" element={<CacheExplorer />} />
+          <Route path="/analytics" element={<Analytics />} />
         </Routes>
       </main>
     </div>

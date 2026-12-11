@@ -11,6 +11,30 @@ export function fmtMs(v: number): string {
   return `${v.toFixed(1)} ms`;
 }
 
+/** Nullable latency/rate/token fields (see schemas/analytics.py): null means
+ * "nothing to average", not zero. */
+export function fmtMsOrNA(v: number | null): string {
+  return v === null ? "n/a" : fmtMs(v);
+}
+
+export function fmtPctOrNA(v: number | null): string {
+  return v === null ? "n/a" : fmtPct(v);
+}
+
+export function fmtIntOrNA(v: number | null): string {
+  return v === null ? "n/a" : v.toLocaleString();
+}
+
+/** Backend timestamps are Unix epoch seconds (float); shown in the viewer's
+ * local time. null (FAQ entries have no created/expiry time) is "n/a". */
+export function fmtTimestampOrNA(epochSeconds: number | null): string {
+  if (epochSeconds === null) return "n/a";
+  return new Date(epochSeconds * 1000).toLocaleString(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
 /** 0.8 -> "0.80", 0.875 -> "0.875". */
 export function fmtThreshold(t: number): string {
   const three = t.toFixed(3);

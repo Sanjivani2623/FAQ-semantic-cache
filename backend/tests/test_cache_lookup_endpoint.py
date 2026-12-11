@@ -1,17 +1,21 @@
-"""POST /api/v1/cache/lookup: the read-only decision the Chat Playground uses.
+"""POST /api/v1/cache/lookup: the decision the Chat Playground uses.
 
 Real embedding model and a THROWAWAY ChromaDB index (conftest.isolated_faq_index),
 like test_cache_endpoints.py. Gemini is made to explode if it is ever called:
-the whole point of this endpoint is that it never reaches Gemini, never writes
-a cache entry and never writes a request-log row.
+the whole point of this endpoint is that it never reaches Gemini and never
+writes a cache entry. Request log (approved change): a HIT writes exactly one
+"chat" row so analytics counts it; a miss writes none (POST /chat logs the
+miss when the user presses "Ask Gemini"). The log DB is a per-test temp file
+(conftest._isolate_request_log), and TestClient runs background tasks before
+returning, so rows can be asserted right after the POST.
 """
 import importlib
-from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
 from app.core.config import settings
+from app.database import request_log
 from app.main import app
 from app.services import cache_service
 from app.services.llm_service import llm_service
@@ -69,16 +73,99 @@ def test_miss_has_no_answer_or_match_but_still_reports_the_top_candidate():
     assert 1 <= len(body["candidates"]) <= 3
 
 
-def test_lookup_has_no_side_effects():
+def test_lookup_never_writes_a_cache_entry():
     before = client.get("/api/v1/cache/stats").json()
     client.post(URL, json={"query": "What is the airspeed of a laden swallow?"})
     client.post(URL, json={"query": "How can I track my order?"})
     after = client.get("/api/v1/cache/stats").json()
     assert after == before
     assert after["generated_entries"] == 0
-    # No request-log row (the log db is a per-test temp file; nothing should
-    # have created it).
-    assert not Path(settings.request_log_db_path).exists()
+
+
+def test_hit_logs_exactly_one_chat_row():
+    """Approved change: a Playground lookup HIT reaches analytics. (TestClient
+    runs background tasks before returning, so the row is there right away.)"""
+    resp = client.post(URL, json={"query": "How can I track my order?"})
+    assert resp.json()["cache_hit"] is True
+    rows = request_log.recent()
+    assert len(rows) == 1
+    row = rows[0]
+    assert row["origin"] == "chat"
+    assert row["cache_hit"] == 1
+    assert row["matched_id"] == "FAQ-001" and row["matched_source"] == "faq"
+    assert row["top_candidate_id"] == "FAQ-001"
+    assert row["llm_latency_ms"] is None and row["prompt_tokens"] is None
+    assert row["total_latency_ms"] == pytest.approx(row["lookup_latency_ms"])
+    assert row["query_text"] == "How can I track my order?"
+    # ...and the analytics summary now counts it.
+    summary = client.get("/api/v1/analytics/summary").json()
+    assert summary["total_requests"] == 1
+    assert summary["cache_hits"] == 1
+    assert summary["llm_calls_avoided"] == 1
+
+
+def test_miss_logs_nothing():
+    """A lookup miss is NOT logged here: the follow-up POST /chat ("Ask
+    Gemini") logs it, so logging it too would count one question twice."""
+    resp = client.post(URL, json={"query": "What is the airspeed of a laden swallow?"})
+    assert resp.json()["cache_hit"] is False
+    assert request_log.recent() == []
+
+
+def test_blocked_lookup_logs_nothing(monkeypatch):
+    """A negation/margin-blocked lookup is a miss, so it is not logged here."""
+
+    def fake_lookup(query_text, **kwargs):
+        cand = SearchResult(
+            id="FAQ-007",
+            similarity=0.91,
+            document="Can I cancel my order after placing it?",
+            metadata={"source": "faq", "category": "order_cancellation", "answer": "x"},
+        )
+        decision = cache_service.ThresholdDecision(
+            query_text=query_text,
+            threshold=0.87,
+            candidates=[cand],
+            is_hit=False,
+            match=None,
+            negation_blocked=True,
+            margin_blocked=False,
+        )
+        return cache_service.CacheLookupResult(decision=decision, lookup_latency_ms=1.5)
+
+    monkeypatch.setattr(cache_service, "lookup", fake_lookup)
+    client.post(URL, json={"query": "I cannot cancel my order"})
+    assert request_log.recent() == []
+
+
+def test_sensitive_hit_is_logged_with_redacted_query_text(monkeypatch):
+    """Same redaction as /chat: a query the PII/specificity checks flag is
+    logged with query_text NULL, but the hit itself is still counted."""
+
+    def fake_lookup(query_text, **kwargs):
+        cand = SearchResult(
+            id="FAQ-001",
+            similarity=0.95,
+            document="How can I track my order?",
+            metadata={"source": "faq", "category": "order_tracking", "answer": "x"},
+        )
+        decision = cache_service.ThresholdDecision(
+            query_text=query_text,
+            threshold=0.87,
+            candidates=[cand],
+            is_hit=True,
+            match=cand,
+            negation_blocked=False,
+            margin_blocked=False,
+        )
+        return cache_service.CacheLookupResult(decision=decision, lookup_latency_ms=2.0)
+
+    monkeypatch.setattr(cache_service, "lookup", fake_lookup)
+    client.post(URL, json={"query": "How can I track my order 98765432?"})
+    rows = request_log.recent()
+    assert len(rows) == 1
+    assert rows[0]["cache_hit"] == 1
+    assert rows[0]["query_text"] is None
 
 
 def test_blocked_flags_are_passed_through(monkeypatch):

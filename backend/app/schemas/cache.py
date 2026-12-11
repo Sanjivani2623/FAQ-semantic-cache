@@ -57,11 +57,12 @@ class LookupCandidate(BaseModel):
 
 
 class LookupResponse(BaseModel):
-    """Result of a read-only cache decision (POST /cache/lookup).
+    """Result of a cache decision (POST /cache/lookup).
 
     The same retrieval + threshold + negation guard + margin gate that
-    POST /chat runs, but it never calls Gemini, never writes a cache entry
-    and never writes a request-log row.
+    POST /chat runs, but it never calls Gemini and never writes a cache
+    entry. A hit also logs one "chat" request-log row (so analytics counts
+    it); a miss logs nothing - POST /chat logs the miss if the user asks Gemini.
     """
 
     query: str

@@ -5,8 +5,11 @@ POST   /api/v1/cache/clear        - remove all generated cache entries.
 GET    /api/v1/cache/entries      - list entries (filter by source: all/cache/faq).
 GET    /api/v1/cache/stats        - cache-content counts (total/faq/generated/expired)
                                      plus the active threshold and TTL.
-POST   /api/v1/cache/lookup       - read-only hit/miss decision (no Gemini, no write-back,
-                                     no request-log row); feeds the Chat Playground.
+POST   /api/v1/cache/lookup       - hit/miss decision (no Gemini, no cache write-back);
+                                     feeds the Chat Playground. A HIT logs one "chat"
+                                     request-log row (so analytics counts it); a miss
+                                     logs nothing here - the follow-up POST /chat
+                                     ("Ask Gemini") logs the miss.
 
 Delete and clear only ever touch runtime cache entries (source == "cache").
 The frozen FAQ corpus is protected: deleting an FAQ ID returns 403, and
@@ -17,8 +20,11 @@ expired entries out of the listing or counts.
 """
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Query
 
+# Shared with POST /chat so a lookup hit is logged (and redacted) exactly like
+# a /chat hit.
+from app.api.routes.chat import _write_request_log
 from app.core.config import settings
 from app.schemas.cache import (
     CacheEntriesResponse,
@@ -36,15 +42,37 @@ router = APIRouter()
 
 
 @router.post("/cache/lookup", response_model=LookupResponse)
-def lookup_cache(request: LookupRequest) -> LookupResponse:
-    """Read-only cache decision for the Chat Playground: the same lookup
-    POST /chat starts with, but it stops there. No Gemini call, no write-back
-    of a generated entry, no request-log row (so it never shows up in
-    analytics)."""
+def lookup_cache(
+    request: LookupRequest, background_tasks: BackgroundTasks
+) -> LookupResponse:
+    """Cache decision for the Chat Playground: the same lookup POST /chat
+    starts with, but it stops there. No Gemini call and no write-back of a
+    generated entry.
+
+    Request log: a HIT writes one "chat"-origin row (background task, after
+    the response), so the Playground's hits reach analytics. A miss writes
+    nothing here - if the user then presses "Ask Gemini", POST /chat logs that
+    miss. That way every question ends up as exactly one row, never two."""
     result = cache_service.lookup(request.query)
     decision = result.decision
     top = decision.candidates[0] if decision.candidates else None
     match = decision.match
+    if decision.is_hit and match is not None:
+        background_tasks.add_task(
+            _write_request_log,
+            request.query,
+            dict(
+                threshold=decision.threshold,
+                top_candidate_id=top.id if top else None,
+                top_similarity=top.similarity if top else None,
+                negation_blocked=decision.negation_blocked,
+                lookup_latency_ms=result.lookup_latency_ms,
+                cache_hit=True,
+                matched_id=match.id,
+                matched_source=match.metadata.get("source"),
+                total_latency_ms=result.lookup_latency_ms,
+            ),
+        )
     return LookupResponse(
         query=request.query,
         cache_hit=decision.is_hit,
