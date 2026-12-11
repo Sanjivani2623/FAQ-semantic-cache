@@ -287,6 +287,132 @@
   - Left out on purpose: scheduled purging of expired entries, negation for intents beyond
     cancel/return.
 
+- **Day 3 Step 7, page 1 - frontend scaffold + Evaluation Lab built and verified.**
+  Layout, dependency list and the FAQ-text lookup were proposed first and user-approved before
+  any code. Read the real routes/schemas first; `frontend/src/types/api.ts` mirrors
+  `schemas/evaluate.py` and `schemas/cache.py` field for field.
+  - *Scaffold:* hand-written (no interactive `create-vite`): Vite 7, `@vitejs/plugin-react` 5,
+    TypeScript 5.9, React 19, Tailwind v4 (`@tailwindcss/vite`), Axios, Recharts, with the npm
+    override `rollup -> @rollup/wasm-node`. `react-router-dom` and `lucide-react` are deferred until
+    a second page or an icon actually needs them. API base URL: `VITE_API_BASE_URL`, default
+    `http://localhost:8000` (`frontend/.env.example`).
+  - *Page:* a threshold chart (precision and recall lines, plus a reference line at the server
+    threshold read from `GET /cache/stats`), one results table (click a row to select), an examples
+    panel (false positives / missed-or-wrong-FAQ) with FAQ question text joined in from
+    `GET /cache/entries?source=faq`, and run details (conditions + lookup latency). Design tokens
+    live in `frontend/src/index.css`; the chart's hex copies are in `src/lib/colors.ts`.
+  - *Real numbers only, with three deliberate gaps:* (1) no per-threshold latency, because the
+    backend measures lookup latency once per run; (2) no margin-gate value, because neither the
+    `/evaluate` response nor `/cache/stats` exposes `min_top_margin` (the page describes the gate in
+    words only); (3) no past-runs list, because there is no GET endpoint for `eval_run`, so the page
+    shows only runs started from it in the current session.
+  - *Verification:* `tsc --noEmit` and `vite build` pass. A real `POST /evaluate` call
+    (thresholds `[0.87]`, repetitions 1) returned the shape the types expect: TP 38, FP 8, wrong-FAQ
+    hits 3, FN 22, TN 32, precision 0.776 (= 38/(38+8+3)), recall 0.633, hit rate 49.0%. CORS from
+    `http://localhost:5173` works. A headless-Edge run (DevTools protocol, script kept outside the
+    repo) clicked Run with the default five thresholds and repetitions 1: 5 table rows, both chart
+    lines and the server marker rendered, the examples panel opened at 0.85 (nearest tested
+    threshold to 0.87), no errors. No Gemini calls.
+  - *Side effect, disclosed:* these two verification runs wrote `eval_run id=3` (`[0.87]`) and
+    `id=4` (default five thresholds), both repetitions 1. `id=2` is still the decision evidence for
+    the locked 0.87 threshold.
+  - *Open for page 2 (Chat Playground):* `ChatResponse` has no `negation_blocked` or
+    `margin_blocked` field (`negation_blocked` is only logged, `margin_blocked` is not exposed), so
+    showing those flags needs a backend schema change, and a cache miss calls real Gemini. Both need
+    a user decision before page 2 is built.
+  - Known, left as is: the production bundle is about 740 kB (Recharts); no code-splitting yet.
+
+- **Day 3 Step 7, before page 2 - read-only lookup endpoint added for the Chat Playground.**
+  User decisions ("go ahead" on the proposal): (1) show the negation and margin flags, (2) never
+  trigger real Gemini calls implicitly. `POST /api/v1/chat` was left unchanged. Instead a new
+  `POST /api/v1/cache/lookup` (`routes/cache.py`, schemas `LookupRequest`/`LookupResponse` in
+  `schemas/cache.py`, request validation shared with `/chat`) runs exactly the lookup `/chat` starts
+  with (`cache_service.lookup`) and stops there: **no Gemini call, no write-back of a generated entry,
+  no request-log row** (so playground lookups never appear in Analytics). It returns `cache_hit`,
+  `answer` and `matched_id` (hit only), `top_similarity` (hit or miss), `threshold`, `min_top_margin`,
+  `negation_blocked`, `margin_blocked`, up to 3 `candidates` (id, question, similarity, source,
+  category) and `lookup_latency_ms`. The playground will call real `/chat` (Gemini) only from a
+  separate explicit "Ask Gemini" action that confirms every time.
+  - Tests: `tests/test_cache_lookup_endpoint.py`, 7 tests, throwaway index, Gemini stubbed to raise
+    if called: hit, miss, no side effects (cache stats unchanged, no request-log file created), flag
+    pass-through, and 422 for blank/over-long queries. All pass.
+  - Live check on the real index (read-only): "How can I track my order?" is a hit on FAQ-001
+    (0.970); "Can I return my order?" is a miss with `margin_blocked=true` (top 0.892);
+    "I can't cancel my order" is a miss at 0.864 with neither flag; generated entries stayed at 0.
+  - **Test-suite status, stated plainly:** full suite is 213 passed, 3 failed. The 3 failures are
+    in `tests/test_source_filter.py` (`test_unfiltered_search_still_sees_cache_entries`,
+    `test_source_cache_returns_only_cache_entries`, `test_evaluate_default_can_hit_a_cache_entry`).
+    They also fail on a clean checkout of HEAD `06aa682` without any of this step's changes, with the
+    backend server stopped, so they are not caused by the lookup endpoint. Observed: a cache entry
+    inserted into the throwaway index is in the collection, and raw Chroma queries find it, but
+    `vector_search_service.search()` sometimes does not return it right after the insert (the same
+    call returned it in one of my debug runs). Cause not found; the end-to-end "miss, stored, next ask
+    is a hit" test in `test_cache_endpoints.py` passes. Needs its own investigation before Step 8.
+
+- **Day 3 Step 7, page 2 - Chat Playground built and verified.** Layout approved up front (header
+  nav for the two pages via `react-router-dom`; a 500-char-limited textarea with a live counter
+  and a "Check cache" button, Enter submits; a verdict line with `lookup_latency_ms`; a reason
+  line built only from real response flags; a 0.70-1.00 similarity gauge; up to 3 candidates; the
+  cached answer on a hit; an explicitly-confirmed "Ask Gemini" action on a miss only). Data source
+  decisions were made explicit before any code: `POST /cache/lookup` (read-only, no Gemini, no
+  write-back, no request-log row) drives everything except the one "Ask Gemini" action, which is
+  the only thing in this page allowed to call the real `POST /chat`.
+  - *Before any UI code:* read `backend/app/schemas/cache.py`'s `LookupResponse` and
+    `backend/app/schemas/chat.py`'s `ChatResponse` directly and mirrored both field-for-field into
+    `frontend/src/types/api.ts` (`LookupRequest`/`LookupCandidate`/`LookupResponse`,
+    `ChatRequest`/`ChatResponse`, plus `MAX_QUERY_CHARS = 500` copied from the backend constant of
+    the same name) - nothing inferred or renamed. Also read `/mnt/skills/public/frontend-design/SKILL.md`
+    before writing any component, and reused page 1's established tokens and type pairing
+    (Newsreader + Public Sans, the `paper`/`ink`/`muted`/`rule`/`good`/`bad` palette in
+    `src/index.css`) rather than making new design choices - page 2 is a continuation of the same
+    visual system, not a fresh brief.
+  - *New dependency, as approved:* `react-router-dom` (`npm install react-router-dom --include=dev`,
+    the `--include=dev` flag needed because `NODE_ENV=production` in this shell otherwise skips
+    devDependencies - same gotcha as the original scaffold). Nothing else new: no `lucide-react`,
+    no icons, no new backend code - page 2 only consumes the already-existing `POST /cache/lookup`
+    and `POST /chat`.
+  - *Files:* `src/pages/ChatPlayground.tsx` (page), `src/components/SimilarityGauge.tsx` (the
+    0.70-1.00 gauge: a threshold tick, a good/bad marker at `top_similarity`, and a `◄` off-scale
+    indicator when `top_similarity < 0.70`), `src/App.tsx` (header `NavLink`s to `/` and `/chat`,
+    `<Routes>`), `src/main.tsx` (wrapped in `<BrowserRouter>`), plus the `types/api.ts` and
+    `services/api.ts` additions (`lookupCache()`, `askGemini()` - the latter explicitly commented
+    as "only call from a user-confirmed action").
+  - *The reason line, exactly as specified:* built only from flags the backend actually returned -
+    hit (`matched_id`, `top_similarity`), `negation_blocked`, `margin_blocked` (showing
+    `min_top_margin`), or "top similarity below threshold" - with no similarity-gap arithmetic of
+    this page's own, even though the candidate list would technically allow computing one.
+  - *Ask Gemini flow:* the button alone makes no network call. Clicking it reveals an inline
+    confirmation box (not a modal) stating plainly that it sends the question to Gemini, may store
+    the answer in the real cache and request log, and that the free tier allows 15 requests per
+    minute; only "Confirm and ask Gemini" calls the real `POST /chat`. This was never clicked
+    during this task's own verification.
+  - *Verification, no Gemini calls made:* `npm run build` (`tsc --noEmit && vite build`) passed
+    clean. Direct `POST /cache/lookup` calls against the real backend/real index confirmed the
+    three required states: a hit ("How can I track my order?" -> FAQ-001 at 0.970), a
+    margin-blocked miss ("Can I return my order?" -> top candidate FAQ-012 at 0.892 clears the
+    0.87 threshold but leads FAQ-006 (0.890) by only ~0.002, under the 0.010 margin, so
+    `margin_blocked=true`), and a plain below-threshold miss ("What is the airspeed velocity of an
+    unladen swallow?" -> top FAQ-026 at 0.842, under 0.87, both flags false). A throwaway headless
+    Edge run (CDP over Node 24's native `fetch`/`WebSocket`, no npm packages, script kept outside
+    the repo in `C:\Temp\dc_screenshot\`, the same approach page 1 used) drove the real dev server
+    at `localhost:5173/chat` for each of the three queries above - filled the textarea via the
+    native `HTMLTextAreaElement` value setter plus an `input` event (so React's controlled state
+    picks it up), called `form.requestSubmit()`, waited for the verdict text, and screenshotted.
+    All three rendered correctly and matched the direct-API numbers above (hit: green marker near
+    1.00 with the cached answer shown; margin-blocked miss: green marker - `top_similarity` is
+    above the threshold tick - with the margin reason line and the "Ask Gemini" section instead of
+    an answer; plain miss: red marker left of the threshold tick with the below-threshold reason
+    line). The "Ask Gemini" button was never clicked in this verification; no real Gemini call was
+    made and nothing was written to the real cache or request log.
+  - *Process cleanup, a Windows note for next time:* stopping the backend/frontend dev servers and
+    the headless Edge instance by the PID `start_process` reported did not work - that PID is a
+    PowerShell wrapper, not the process actually holding the port. Found the real PID per port
+    (`Get-NetTCPConnection -LocalPort <port> -State Listen`), confirmed each one with `Get-Process`
+    before stopping it, and stopped exactly those PIDs - no command-line or image-name matching
+    used, per this session's explicit instruction not to repeat that mistake.
+  - *Left out on purpose, matching the approved layout exactly:* no session history across
+    lookups, no extra fields beyond what was specified, no computed similarity-gap display.
+
 ## Project goal
 
 Build a small, reliable, measurable semantic caching layer for an AI-powered e-commerce FAQ chatbot in **3 days**.

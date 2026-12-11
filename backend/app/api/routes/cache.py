@@ -5,6 +5,8 @@ POST   /api/v1/cache/clear        - remove all generated cache entries.
 GET    /api/v1/cache/entries      - list entries (filter by source: all/cache/faq).
 GET    /api/v1/cache/stats        - cache-content counts (total/faq/generated/expired)
                                      plus the active threshold and TTL.
+POST   /api/v1/cache/lookup       - read-only hit/miss decision (no Gemini, no write-back,
+                                     no request-log row); feeds the Chat Playground.
 
 Delete and clear only ever touch runtime cache entries (source == "cache").
 The frozen FAQ corpus is protected: deleting an FAQ ID returns 403, and
@@ -17,16 +19,54 @@ from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Query
 
+from app.core.config import settings
 from app.schemas.cache import (
     CacheEntriesResponse,
     CacheEntry,
     CacheStatsResponse,
     ClearCacheResponse,
     DeleteEntryResponse,
+    LookupCandidate,
+    LookupRequest,
+    LookupResponse,
 )
 from app.services import cache_service
 
 router = APIRouter()
+
+
+@router.post("/cache/lookup", response_model=LookupResponse)
+def lookup_cache(request: LookupRequest) -> LookupResponse:
+    """Read-only cache decision for the Chat Playground: the same lookup
+    POST /chat starts with, but it stops there. No Gemini call, no write-back
+    of a generated entry, no request-log row (so it never shows up in
+    analytics)."""
+    result = cache_service.lookup(request.query)
+    decision = result.decision
+    top = decision.candidates[0] if decision.candidates else None
+    match = decision.match
+    return LookupResponse(
+        query=request.query,
+        cache_hit=decision.is_hit,
+        answer=match.metadata.get("answer") if match else None,
+        matched_id=match.id if match else None,
+        top_similarity=top.similarity if top else None,
+        threshold=decision.threshold,
+        min_top_margin=settings.min_top_margin,
+        negation_blocked=decision.negation_blocked,
+        margin_blocked=decision.margin_blocked,
+        candidates=[
+            LookupCandidate(
+                id=c.id,
+                question=c.document,
+                similarity=c.similarity,
+                source=c.metadata.get("source"),
+                category=c.metadata.get("category"),
+            )
+            for c in decision.candidates
+        ],
+        lookup_latency_ms=result.lookup_latency_ms,
+    )
 
 
 @router.delete("/cache/entries/{entry_id}", response_model=DeleteEntryResponse)
