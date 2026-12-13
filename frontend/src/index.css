@@ -32,3 +32,43 @@ body {
   outline: 2px solid var(--color-precision);
   outline-offset: 2px;
 }
+
+/* Staggered reveal for the pipeline-gate bars (PipelineRail). */
+@keyframes gate-pop {
+  from {
+    opacity: 0;
+    transform: translateY(3px) scaleY(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+  }
+}
+
+.animate-gate-pop {
+  animation: gate-pop 0.3s ease-out both;
+  transform-origin: bottom;
+}
+
+/* One rise-in per chat turn/result card - not applied to every element. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise-in {
+  animation: rise-in 0.35s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-gate-pop,
+  .animate-rise-in {
+    animation: none;
+  }
+}

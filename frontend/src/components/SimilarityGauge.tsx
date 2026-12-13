@@ -32,7 +32,7 @@ export function SimilarityGauge({ threshold, topSimilarity }: Props) {
         />
         {onTrack && (
           <div
-            className={`absolute -top-1 h-6 w-1.5 -translate-x-1/2 rounded-sm ${
+            className={`absolute -top-1 h-6 w-1.5 -translate-x-1/2 rounded-sm transition-[left] duration-500 ease-out ${
               aboveThreshold ? "bg-good" : "bg-bad"
             }`}
             style={{ left: `${pct(topSimilarity)}%` }}
